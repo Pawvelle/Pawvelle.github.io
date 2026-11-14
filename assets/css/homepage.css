@@ -800,7 +800,7 @@ a:focus-visible {
 
 .project-rail-media--minesymphony {
     padding: 4%;
-    background: linear-gradient(#271a1a, #231717 50%, #221718);
+    background: #1b1b1b;
 }
 
 .project-feature-media:empty,
@@ -816,6 +816,10 @@ a:focus-visible {
     height: 100%;
     object-fit: cover;
     transition: transform 500ms ease;
+}
+
+.project-rail-media--minesymphony img {
+    transform: translateY(2%);
 }
 
 .project-feature-card {
