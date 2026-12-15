@@ -791,11 +791,17 @@ a:focus-visible {
 }
 
 .project-feature-media {
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 2 / 1;
 }
 
 .project-rail-media {
     aspect-ratio: 1 / 1;
+}
+
+.project-rail-media--utavelle {
+    /* The U sits slightly above the center of its square SVG. */
+    padding: 17% 14% 11%;
+    background: #080808;
 }
 
 .project-rail-media--minesymphony {
@@ -816,6 +822,11 @@ a:focus-visible {
     height: 100%;
     object-fit: cover;
     transition: transform 500ms ease;
+}
+
+:root[data-theme="dark"] .cover-light,
+:root[data-theme="light"] .cover-dark {
+    display: none;
 }
 
 .project-rail-media--minesymphony img {

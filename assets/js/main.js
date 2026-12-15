@@ -33,11 +33,10 @@ const I18N = {
         "timeline.7.title": "Annual Exemplary Student, School of Computer Science and Artificial Intelligence (HUE)",
         "timeline.7.desc": "Recognized as a Learning Pioneer in the college's annual Exemplary Student awards.",
         "selected.title": "Selected Projects",
-        "selected.1.title": "Utavelle",
-        "selected.1.desc": "A browser-based lyric PV creation tool with beat synchronization, visual choreography, and local video export.",
-        "selected.1.meta": "In Progress · 2026",
-        "selected.2.title": "Hearth",
-        "selected.2.desc": "An AI-powered classroom agent for QQ integration, automated attendance, and student management.",
+        "selected.1.title": "MineCompanion",
+        "selected.1.desc": "An AI companion and 3D building studio for Minecraft Java Edition.",
+        "selected.2.title": "Utavelle",
+        "selected.2.desc": "A browser-based lyric PV creation tool with beat synchronization, visual choreography, and local video export.",
         "selected.2.meta": "In Progress · 2026",
         "selected.3.title": "MineSymphony",
         "selected.3.desc": "A Minecraft multi-agent benchmark framework with unprivileged RGB policies, bounded message routing, and shared-world evaluation.",
@@ -86,11 +85,10 @@ const I18N = {
         "timeline.7.title": "计算机与人工智能学院年度榜样大学生（HUE）",
         "timeline.7.desc": "获评学院年度榜样大学生“学习先锋”。",
         "selected.title": "精选项目",
-        "selected.1.title": "Utavelle",
-        "selected.1.desc": "一个基于浏览器的歌词 PV 创作工具，支持节拍同步、视觉编排与本地视频导出。",
-        "selected.1.meta": "开发中 · 2026",
-        "selected.2.title": "Hearth",
-        "selected.2.desc": "面向 QQ 群接入、自动考勤与学生管理的 AI 班级助手。",
+        "selected.1.title": "MineCompanion",
+        "selected.1.desc": "适用于 Minecraft Java 版的 AI 伙伴与 3D 建筑设计工具。",
+        "selected.2.title": "Utavelle",
+        "selected.2.desc": "一个基于浏览器的歌词 PV 创作工具，支持节拍同步、视觉编排与本地视频导出。",
         "selected.2.meta": "开发中 · 2026",
         "selected.3.title": "MineSymphony",
         "selected.3.desc": "面向共享世界协作的 Minecraft 多智能体评测框架，采用非特权视觉输入、受限消息路由与私有真值评测。",
@@ -437,7 +435,8 @@ window.addEventListener("pageshow", () => {
         }
 
         const featureHeight = feature.offsetHeight;
-        const trackHeight = track.scrollHeight;
+        // Exclude the reveal animation's temporary 24px offset from the scroll distance.
+        const trackHeight = track.offsetHeight;
         const extra = Math.round(trackHeight - featureHeight);
 
         if (extra <= 0) {
