@@ -89,7 +89,7 @@ const I18N = {
         "intro.tail": "的小世界",
         "intro.github": "访问我的 GitHub",
         "about.hello": "嗨，我是 Pawvelle。",
-        "about.bio": "我是一名计算机科学与技术专业的本科生，平时在做 AI 智能体开发。我很好奇大语言模型是怎么推理、使用工具，又是怎么和人交流的。",
+        "about.bio": "我是一名计算机科学与技术专业的本科生，平时在做 AI 智能体开发。我对大语言模型的推理过程很感兴趣，也想了解它们是怎么使用工具、和人交流的。",
         "about.interests": "写代码之外，我也喜欢动漫和简洁的设计。",
         "intro.link.work": "查看项目",
         "intro.link.contact": "与我联系",
