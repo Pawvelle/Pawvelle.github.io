@@ -27,17 +27,20 @@
 
     function setup(word) {
         const cuts = word.closest(".intro-motto") && faces[word.textContent];
-        const scatter = word.matches(".intro-caption strong");
+        const caption = word.matches(".intro-caption strong");
         const gather = !!word.closest(".contact-section");
         const wordmark = word.closest(".footer-wordmark");
         let glyphs = [], frame, release, point, size, line, stacked;
+        let amplitude = 0, lastTick;
 
         function reset() {
             cancelAnimationFrame(frame);
             clearTimeout(release);
-            word.classList.remove("is-playing", "is-setting", "scatter");
+            word.classList.remove("is-playing", "is-setting", "is-waving");
             glyphs.forEach(({ ink }) => ink.remove());
             glyphs = [];
+            amplitude = 0;
+            lastTick = null;
             frame = null;
         }
 
@@ -86,12 +89,23 @@
             word.classList.add("is-playing");
         }
 
+        // A crest travels one letter every 125 ms. Smooth the amplitude
+        // rather than restarting the phase on each pointer crossing.
+        function wave(time) {
+            const active = word.classList.contains("is-waving");
+            const elapsed = lastTick == null ? 16 : time - lastTick;
+            lastTick = time;
+            amplitude += (Number(active) - amplitude) * (1 - Math.exp(-elapsed / 98));
+            if (!active && amplitude < .005) return reset();
+            glyphs.forEach(({ ink }, i) => {
+                const y = amplitude * Math.sin(time * .0064 + i * .8);
+                ink.style.transform = "translateY(" + y.toFixed(4) + "em)";
+            });
+            frame = requestAnimationFrame(wave);
+        }
+
         function respond() {
             frame = null;
-            if (scatter) {
-                word.classList.add("scatter");
-                return;
-            }
             const bounds = word.getBoundingClientRect();
             const scale = bounds.width / parseFloat(getComputedStyle(word).width);
             const px = (point.clientX - bounds.left) / scale;
@@ -139,15 +153,23 @@
             clearTimeout(release);
             if (!glyphs.length) measure();
             if (!glyphs.length) return;
+            if (caption) {
+                word.classList.add("is-waving");
+                frame ??= requestAnimationFrame(wave);
+                return;
+            }
             point = event;
             frame ??= requestAnimationFrame(respond);
         }
 
         function settle() {
             if (!glyphs.length || word.classList.contains("is-setting")) return;
+            if (caption) {
+                word.classList.remove("is-waving");
+                return;
+            }
             cancelAnimationFrame(frame);
             frame = null;
-            word.classList.remove("scatter");
             for (const { ink } of glyphs) {
                 ink.style.transform = "";
                 ink.style.removeProperty("--pressure");
@@ -170,14 +192,16 @@
         }
         word.addEventListener("typeset", enter);
         word.addEventListener("untypeset", reset);
-        word.addEventListener("pointermove", play);
+        word.addEventListener(caption ? "pointerenter" : "pointermove", play);
         word.addEventListener("pointerdown", play);
         word.addEventListener("pointerup", event => {
             play(event);
-            if (event.pointerType !== "mouse") release = setTimeout(settle, cuts || scatter || wordmark ? 430 : 115);
+            if (event.pointerType === "mouse" || !glyphs.length) return;
+            const hold = cuts || wordmark ? 430 : 115;
+            release = setTimeout(settle, caption ? 1000 : hold);
         });
         word.addEventListener("pointerleave", event => {
-            if (event.pointerType === "mouse") settle();
+            if (event.pointerType !== "touch") settle();
         });
         word.addEventListener("pointercancel", reset);
         window.addEventListener("resize", reset);

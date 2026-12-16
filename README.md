@@ -27,7 +27,9 @@ the same files work on GitHub Pages. The [archive](./legacy/) is independent.
   adaptation, not a quote from the GitHub bio. Keep its two lines in English
   in both locales. Update the heading's accessible name and the lettering
   map together when changing the words. The bilingual line beneath highlights
-  “curiosity” / “好奇心”. The technical introduction lives in About.
+  “curiosity” / “好奇心”. The optional tail after the highlight keeps the
+  Chinese line in natural reading order: 关于代码与好奇心的小世界.
+  The technical introduction lives in About.
   The short introduction uses the profile README and the portfolio's degree
   description. No GitHub requests are made on page load.
 
@@ -63,7 +65,8 @@ a short step 44 / 28 ms, and chapter letters are staggered by 31 / 23 ms.
   have different spring strengths (1.05, 1.38, 1.65) and shared damping
   (1.78). Integrate in seconds; a pointer event changes the centre of their
   orbit, never their positions or velocities. Before the first movement,
-  measure the caption and button to keep the cluster clear. Touch makes a
+  measure the caption and button to keep the cluster clear. Moving labels
+  dim behind the caption without changing their trajectory. Touch makes a
   ripple without setting a persistent hover target. Paint the Canvas 2D dots
   at most every 32 ms; cap backing resolution at 2× and 3.8 MP.
   Drawing stops off screen, on hidden tabs or when paused. Reduced
@@ -79,8 +82,11 @@ a short step 44 / 28 ms, and chapter letters are staggered by 31 / 23 ms.
   ranges. The original text stays selectable and sets the line length.
   The eleven motto positions combine dashed selection, italic serif, echo,
   solid and outlined treatments with their own tilt, size and ink. Neighbours
-  make room without changing the pointer hit areas. The highlighted phrase
-  scatters as a group. Project letters rise through a mask, the stack stretches and the closing line comes
+  make room without changing the pointer hit areas. Hovering the highlighted
+  word fades the mint mark and sends a five-color wave through the letters
+  (one em high, 125 ms between letters). A tap plays one cycle. The wave
+  decays on exit before the temporary letters are removed.
+  Project letters rise through a mask, the stack stretches and the closing line comes
   together from its centre. A press opens space on the active line; a second
   row has a lower lift limit so it cannot hit the first. The flower, marker
   strokes and sparkles are inline SVGs, not part of the font or a bitmap.
@@ -102,10 +108,9 @@ a short step 44 / 28 ms, and chapter letters are staggered by 31 / 23 ms.
   the gallery approaches so the reverse side of the loop is ready in WebKit.
   Without the script, all projects remain in a plain grid. MineCompanion
   appears **once**, with its original date, description and GitHub link.
-  The footer index selects a card by its zero-based `data-project` index.
 - **Contact → footer.** The [closing scene](./assets/js/shapes.js) loads
   its local physics engine near Contact and starts when the floor approaches.
-  The line above the project index is the floor. Six bodies (seven on stages
+  The line above the copyright credit is the floor. Six bodies (seven on stages
   at least 1100 px wide) fall behind the contact controls. The rounded hexagon
   follows the SVG outline, and four circles form the clover. An off-centre
   drag transfers rotation through a temporary joint. Pieces may rest anywhere:
@@ -153,11 +158,16 @@ Check the rotated elements during their entrance as well as after settling.
    800/801, 1024 and 1440 px. Repeat after a language change.
 5. Follow [Contact](http://127.0.0.1:4175/#contact). Check the email, GitHub
    and five social links. Pull out a lower tile, let the pile settle, then
-   use the project index to select MineSymphony. Check both signature links.
+   use the footer menu to return to Selected Projects. Check both signature links.
 6. Test the OS dark preference (same colors), reduced motion (also switch it
    on mid-bounce) and disabled scripts. Check there is no horizontal overflow.
 
 ### Local assets
+
+The [site icon](./assets/icons/favicon.svg) pairs a geometric P with the
+opening sparkle and the GitHub button's coral. Keep the 32, 192 and 512 px
+PNGs in sync with the vector. The 180 px Apple touch icon uses the same
+artwork with a full-bleed background for the system's own corner mask.
 
 The optional [Matter.js 0.20.0 build](./assets/vendor/matter-0.20.0.min.js)
 is vendored unmodified from [matter-js](https://www.npmjs.com/package/matter-js/v/0.20.0)

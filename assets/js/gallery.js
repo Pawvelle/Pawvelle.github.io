@@ -59,9 +59,6 @@
             if (event.target.matches(":focus-visible")) select(i);
         });
     });
-    document.querySelectorAll("[data-project]").forEach(link => {
-        link.addEventListener("click", () => select(Number(link.dataset.project)));
-    });
 
     track.addEventListener("dragstart", event => event.preventDefault());
     track.addEventListener("pointerdown", event => {

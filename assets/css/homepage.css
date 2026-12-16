@@ -34,6 +34,7 @@
     --paper: #f3efea;
     --blue: #5e9bff;
     --pink: #ffbdf9;
+    --coral: #f87171;
     --lime: #48f08b;
     --orange: #ff864a;
     --yellow: #fcc934;
@@ -245,7 +246,7 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.55; stro
     .header-brand { gap: 6px; }
 }
 
-.about-actions, .contact-actions {
+.about-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -446,7 +447,6 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
     letter-spacing: -.025em;
 }
 .intro-caption:lang(zh) { letter-spacing: 0; }
-.intro-caption:lang(zh) > span:first-child { display: inline-block; }
 .intro-caption strong {
     display: inline-block;
     position: relative;
@@ -465,12 +465,16 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
     transform-origin: left;
 }
 .github-button {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--coral);
+    color: #000;
     margin-top: clamp(18px, 3svh, 32px);
     font-size: clamp(18px, 1.45vw, 24px);
     padding: .84em 1.65em;
     gap: .55em;
 }
-.github-button img { width: 1.22em; height: 1.22em; filter: brightness(.38); }
+.github-button img { width: 1.22em; height: 1.22em; filter: brightness(0); }
 .about-jump {
     display: grid;
     place-items: center;
@@ -864,7 +868,12 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
     letter-spacing: -.014em;
     text-wrap: balance;
 }
-.contact-actions { gap: 10px; margin-top: clamp(30px, 3vw, 50px); }
+.contact-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: clamp(30px, 3vw, 50px);
+}
 .contact-actions a {
     isolation: isolate;
     position: relative;
@@ -939,7 +948,7 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
     container-type: inline-size;
     font-size: clamp(14px, 1.12vw, 20px);
 }
-.footer-index, .footer-base {
+.footer-credit, .footer-base {
     /* The huge type's line box can extend over both rows in WebKit. */
     position: relative;
     z-index: 1;
@@ -950,8 +959,7 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
     min-height: clamp(72px, 6.5vw, 118px);
     border-top: var(--rule);
 }
-.footer-index > span { font-weight: 540; }
-.footer-index nav { gap: clamp(18px, 2.9vw, 52px); color: var(--muted); }
+.footer-credit { font-weight: 540; }
 .footer-wordmark {
     /* The Google Sans 500 cut measures 3.95 em across the visible ink;
        remove the P's left side bearing to align it with the rules. */
@@ -980,7 +988,7 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
     .contact-section { min-height: calc(100svh - var(--header-height)); }
 }
 @media (min-aspect-ratio: 17/10) {
-    .footer-index { min-height: clamp(56px, 10svh, 112px); }
+    .footer-credit { min-height: clamp(56px, 10svh, 112px); }
     .footer-wordmark { line-height: .91; }
     .contact-actions { margin-top: clamp(24px, 4svh, 48px); }
 }
@@ -989,13 +997,11 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
     .contact-section h2 { font-size: 13.2vw; }
     .contact-section:lang(zh) h2 { font-size: 14vw; }
     .contact-section > p { font-size: 17px; line-height: 1.5; }
-    .contact-actions { margin-top: 28px; width: min(100%, 360px); flex-direction: column; gap: 9px; }
+    .contact-actions { margin-top: 28px; }
     .contact-actions a { min-height: 48px; padding: 11px 18px; }
     .contact-socials { gap: clamp(8px, 2.8vw, 16px); margin-block: 26px clamp(70px, 14vw, 96px); }
     .contact-socials a { width: clamp(46px, 12.3vw, 58px); }
     .shape-row { grid-template-columns: repeat(3, minmax(0, 1fr)); height: 64vw; }
-    .footer-index nav { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
-    .footer-index nav a { font-size: clamp(12px, 3.38vw, 16px); }
     .footer-wordmark { padding-block: .1em .19em; }
     .footer-base { align-items: flex-start; gap: 5vw; padding-block: 20px; }
     .footer-base nav { display: grid; grid-template-columns: auto auto; gap: 0 10px; width: min(66%, 300px); }
@@ -1004,7 +1010,6 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
 }
 
 @media (max-width: 940px) {
-    .footer-index { flex-direction: column; align-items: flex-start; padding-block: 24px 10px; gap: 4px; }
     .project-gallery { --card-width: clamp(255px, 35vw, 305px); }
     .feature-stage h2 { font-size: 9vw; }
 }

@@ -22,7 +22,7 @@
         };
     });
     const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
-    let width, height, gap, compact, home, margin, floor;
+    let width, height, gap, compact, home, margin, floor, captionZone;
     let frame, last, painted, clock = 0, visible = false, paused = false;
     let pointer, press;
 
@@ -47,6 +47,13 @@
         cursor.vy += ((y - cursor.y) * cursor.spring - 1.78 * cursor.vy) * dt;
         cursor.x = clamp(cursor.x + cursor.vx * dt, 12, width - margin);
         cursor.y = clamp(cursor.y + cursor.vy * dt, 8, floor);
+        // Let labels pass behind the small type without steering their orbit.
+        const behind = !!pointer && cursor.x > captionZone.left && cursor.x < captionZone.right
+            && cursor.y > captionZone.top && cursor.y < captionZone.bottom;
+        if (behind !== cursor.behind) {
+            cursor.behind = behind;
+            cursor.node.classList.toggle("behind-caption", behind);
+        }
         cursor.node.style.transform = "translate3d(" + cursor.x.toFixed(2) + "px," + cursor.y.toFixed(2) + "px,0)";
     }
 
@@ -118,6 +125,14 @@
         const arc = parseFloat(getComputedStyle(hero, "::after").height);
         floor = height - arc - (compact ? 50 : 64);
         const below = copy.offsetTop + copy.offsetHeight;
+        // Include the arrow, name tag and the wave's travel in the bounds.
+        const captionTop = copy.offsetTop + caption.offsetTop;
+        captionZone = {
+            left: caption.offsetLeft - margin,
+            right: caption.offsetLeft + caption.offsetWidth + 8,
+            top: captionTop - (compact ? 50 : 64) - caption.offsetHeight / 2,
+            bottom: captionTop + 1.5 * caption.offsetHeight
+        };
         // Short captions leave more horizontal room than the title does.
         // Keep the idle orbit below the title, or below the CTA on portrait phones.
         const beside = !compact || height < 400;

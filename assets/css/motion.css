@@ -62,7 +62,20 @@
     .contact-actions a:hover { color: var(--canvas); }
     .contact-actions a:hover::before { transform: none; }
     .outline-button:hover { background-color: var(--ink); border-color: var(--ink); color: var(--canvas); }
-    .solid-button:hover { background-color: #39d682; }
+    .about-actions .solid-button:hover { background-color: #39d682; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    /* Grow the coral shape without scaling the lettering or moving the link. */
+    .github-button::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: -1px;
+        border-radius: inherit;
+        background: var(--coral);
+        transition: transform var(--section) var(--glide);
+    }
+    .github-button:hover::before { transform: scale(1.065, 1.24); }
 }
 @media (max-width: 759px) {
     .has-menu .primary-nav a::after { display: none; }
@@ -102,14 +115,19 @@
         animation: mark-phrase var(--component) var(--glide) calc(8 * var(--beat)) backwards;
         transition: opacity var(--micro);
     }
-    .intro-caption .scatter::before { opacity: 0; }
-    .intro-caption .glyph { color: #006d39; }
-    .intro-caption .scatter .glyph {
-        color: color-mix(in srgb, var(--pigment) 73%, var(--ink));
-        transform: translateY(-.38em) rotate(-16deg) scale(1.12);
+    .intro-caption .is-waving::before { opacity: 0; }
+    .intro-caption .glyph {
+        color: #006d39;
+        transition: color 300ms cubic-bezier(.4, 0, .2, 1);
     }
-    .intro-caption .scatter .glyph:nth-child(even) { transform: translateY(.31em) rotate(14deg); }
-    .intro-caption .scatter .glyph:nth-child(3n) { transform: translateY(-.1em) rotate(9deg) scale(.9); }
+    .is-waving .glyph:nth-child(5n+1) { color: #008a3e; }
+    .is-waving .glyph:nth-child(5n+2) { color: #10b981; }
+    .is-waving .glyph:nth-child(5n+3) { color: #3b82f6; }
+    .is-waving .glyph:nth-child(5n+4) { color: #f472b6; }
+    .is-waving .glyph:nth-child(5n) { color: #facc15; }
+    @starting-style {
+        .intro-caption .is-waving .glyph { color: #006d39; }
+    }
     .github-button:not(:focus-visible), .about-jump:not(:focus-visible) {
         animation: rise var(--section) var(--glide) calc(6 * var(--beat)) backwards;
     }
@@ -181,6 +199,8 @@
     }
     .orbit-field, .pointer-field { opacity: var(--dissolve, 1); }
     .pointer-field:not([hidden]) { animation: appear var(--section) var(--settle) calc(4 * var(--beat)) backwards; }
+    .pointer { transition: opacity var(--micro) var(--settle); }
+    .pointer.behind-caption { opacity: .14; }
     .pointer.tapping::after { animation: point var(--component) var(--glide); }
     .pointer.tapping { animation: press var(--component) var(--settle); }
     .pointer-field.paused, .pointer-field.paused .pointer, .pointer-field.paused .pointer::after { animation-play-state: paused; }
