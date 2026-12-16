@@ -1,7 +1,15 @@
+/* The display cut is fixed at optical size 144; only weight varies. */
 @font-face {
-    font-family: "Syne";
-    src: url("../fonts/syne-latin.woff2") format("woff2");
-    font-weight: 400 800;
+    font-family: "Google Sans Flex";
+    src: url("../fonts/google-sans-flex-latin.woff2") format("woff2");
+    font-weight: 500 800;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Google Sans";
+    src: url("../fonts/google-sans-latin.woff2") format("woff2");
+    font-weight: 400 700;
     font-display: swap;
 }
 
@@ -16,8 +24,9 @@
 :root {
     color-scheme: only light;
     --paper: #fcfaf3;
+    --sky: #beddff;
     --lilac: #b8a6ff;
-    --lime: #a5f568;
+    --lime: #55e397;
     --canvas: var(--paper);
     --ink: #17151b;
     --muted: #403d45;
@@ -44,14 +53,14 @@ main section[id], main a:focus, footer a:focus { scroll-margin-top: var(--header
 body {
     margin: 0;
     color: var(--ink);
-    font: 300 16px/1.5 "Syne", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font: 400 16px/1.5 "Google Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
     font-variant-numeric: lining-nums;
     text-rendering: optimizeLegibility;
 }
 
 h1, h2, h3, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
-h2, h3 { font-weight: 300; text-wrap: balance; }
+h2, h3 { font-weight: 400; text-wrap: balance; }
 a { color: inherit; text-decoration: none; }
 button { border: none; background: none; color: inherit; font: inherit; cursor: pointer; }
 button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -73,40 +82,6 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.55; stro
 }
 .skip-link:focus { transform: none; }
 
-/* The same signature and proportions as the original opening. */
-.splash:not([open]) { display: none; }
-/* Do not paint the entire portfolio behind the opaque opening sheet. */
-.splash[open]:not(.leaving) ~ .site-shell { visibility: hidden; }
-html:has(.splash[open]) { overflow: hidden; }
-.splash {
-    position: fixed;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100dvh;
-    max-width: none;
-    max-height: none;
-    border: none;
-    --ink: #333;
-    background: #f5f5f5;
-    color: var(--ink);
-    overscroll-behavior: contain;
-}
-.splash::backdrop { background: transparent; }
-.splash-content:focus { outline: none; }
-.splash-content {
-    display: flex;
-    width: min(92vw, 720px);
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-}
-.signature-wordmark { width: min(500px, 82vw, 105svh); height: auto; user-select: none; }
-.splash-role { margin-top: 32px; font-size: 20px; font-weight: 400; line-height: 28px; }
-.splash .splash-enter { margin-top: 32px; border-color: var(--ink); }
 .site-shell { background: var(--canvas); }
 
 /* The native document scrolls; only the masthead stays in place. */
@@ -134,11 +109,6 @@ html:has(.splash[open]) { overflow: hidden; }
     justify-self: start;
     align-items: center;
     height: 44px;
-    gap: 10px;
-    font-size: 23px;
-    line-height: 1;
-    font-weight: 700;
-    letter-spacing: -.05em;
 }
 .header-brand img { width: 40px; height: 40px; border-radius: 50%; }
 
@@ -158,8 +128,8 @@ html:has(.splash[open]) { overflow: hidden; }
 
 .primary-nav a {
     font-size: 17px;
-    font-weight: 590;
-    letter-spacing: -.02em;
+    font-weight: 520;
+    letter-spacing: -.015em;
     line-height: 28px;
 }
 
@@ -189,7 +159,7 @@ html:has(.splash[open]) { overflow: hidden; }
 }
 .lang-toggle svg { width: 21px; height: 21px; stroke-width: 1.7; }
 
-.intro-actions, .contact-actions {
+.about-actions, .contact-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -212,7 +182,7 @@ html:has(.splash[open]) { overflow: hidden; }
     white-space: nowrap;
 }
 main :is(.solid-button, .outline-button) {
-    font-weight: 640;
+    font-weight: 550;
     border-width: 1.6px;
     letter-spacing: -.015em;
 }
@@ -220,6 +190,10 @@ main :is(.solid-button, .outline-button) {
 .arrow { width: 1.05em; height: 1.05em; stroke-width: 2.1; }
 
 /* One light palette. The masthead borrows the pigment of each sheet. */
+[data-plane="sky"] {
+    --canvas: var(--sky);
+    --surface: #dcecff;
+}
 [data-plane="lilac"] {
     --canvas: var(--lilac);
     --surface: #cdbfff;
@@ -262,7 +236,7 @@ main :is(.solid-button, .outline-button) {
 .intro-section {
     --arc: clamp(36px, 6.5svh, 94px);
     min-height: calc(100svh - var(--header-height));
-    padding: clamp(58px, 8.3vw, 166px) 0 calc(28px + var(--arc));
+    padding: clamp(24px, 6svh, 92px) 0 calc(40px + var(--arc));
     overflow: hidden;
 }
 /* This is an actual edge of the following sheet, never an overlay on text. */
@@ -272,7 +246,7 @@ main :is(.solid-button, .outline-button) {
     inset: auto -10% -1px;
     height: var(--arc);
     border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-    background: var(--lilac);
+    background: var(--sky);
     pointer-events: none;
 }
 .intro-section:focus { outline: none; }
@@ -304,40 +278,110 @@ main :is(.solid-button, .outline-button) {
     align-items: center;
     width: 100%;
 }
-.intro-name {
+/* Keep each word intact. The two desktop lines become three on portrait screens. */
+.intro-motto {
     position: relative;
-    font-size: min(18.42vw, 355px);
-    line-height: .95;
-    font-weight: 700;
-    letter-spacing: -.041em;
-    margin-right: .05em;
+    font: 640 min(10.7vw, 20svh, 204px)/1.08 "Google Sans Flex", "Google Sans", Arial, sans-serif;
+    font-variant-ligatures: none;
+    letter-spacing: .003em;
+    white-space: nowrap;
 }
-.intro-name svg, .sparkles { position: absolute; pointer-events: none; }
-.rays { width: 11%; top: -24%; left: .4%; color: #ff582f; stroke-width: 12; }
-.bloom { width: .53em; color: #ad97ff; rotate: 11deg; cursor: default; }
-.intro-name .bloom { right: 1.35%; bottom: 81%; pointer-events: auto; }
-.flourish { width: 39%; right: 6%; top: 89%; color: #ffcb12; stroke-width: 11; }
-.intro-role {
-    margin: clamp(38px, 5.15vw, 92px) auto 0;
-    font-size: clamp(30px, 3.15vw, 52px);
-    font-weight: 660;
-    line-height: 1.18;
+.break-small { display: none; }
+.last-word { display: inline-block; position: relative; vertical-align: top; }
+.flourish {
+    position: absolute;
+    pointer-events: none;
+    width: 78%;
+    left: 6%;
+    top: 95%;
+    color: #ffc11a;
+    stroke-width: 10;
+}
+.motto-star {
+    display: inline-block;
+    width: .76em;
+    margin: .2em 0 0 0;
+    color: #9567f6;
+    rotate: 9deg;
+    vertical-align: top;
+}
+.motto-star svg { width: 100%; stroke: none; }
+.github-button {
+    margin-top: clamp(48px, 5.8vw, 104px);
+    font-size: clamp(18px, 1.45vw, 24px);
+    padding: .84em 1.65em;
+    gap: .55em;
+}
+.github-button img { width: 1.22em; height: 1.22em; filter: brightness(.38); }
+.about-jump {
+    display: grid;
+    place-items: center;
+    margin-top: 12px;
+    width: 48px;
+    height: 48px;
+    color: #635f68;
+    font-size: 25px;
+    border-radius: 50%;
+}
+
+/* A handwritten caption and the original avatar share a single print. */
+.about-section {
+    padding-block: clamp(66px, 8vw, 148px) var(--section-space);
+    overflow: clip;
+}
+.about-section .page-width {
+    display: grid;
+    grid-template-columns: 55% 36%;
+    justify-content: space-between;
+    align-items: center;
+}
+.about-copy .section-title {
+    font-size: min(10.3vw, 145px);
+    text-align: left;
     letter-spacing: -.03em;
 }
-.intro-role > span { display: block; }
-.intro-role strong { position: relative; isolation: isolate; font-weight: inherit; }
-.intro-role strong::before {
+.about-copy p {
+    max-width: 28em;
+    margin-top: .86em;
+    font-size: clamp(18px, 1.64vw, 25px);
+    line-height: 1.46;
+    letter-spacing: -.012em;
+    text-wrap: pretty;
+}
+.about-copy .about-hello {
+    margin-top: .95em;
+    font-size: clamp(32px, 3.05vw, 46px);
+    font-weight: 600;
+    letter-spacing: -.026em;
+    line-height: 1.12;
+}
+.about-copy:lang(zh) p { line-height: 1.66; }
+.about-copy:lang(zh) .about-hello { letter-spacing: -.026em; }
+.about-actions { justify-content: flex-start; }
+.about-portrait { width: 90%; }
+.photo-print {
+    position: relative;
+    padding: 4.5% 4.5% 2%;
+    background: #fffefa;
+    box-shadow: 0 14px 30px #1b2d5d1f, 0 2px 4px #1b2d5d12;
+    rotate: 6deg;
+}
+.photo-print::before {
     content: "";
     position: absolute;
-    z-index: -1;
-    inset: 11% -.16em 2%;
-    background-color: #9af2ad;
-    border-radius: 15% 6% 12% 4% / 22% 29% 16% 19%;
-    rotate: -1.5deg;
-    transform-origin: left;
+    left: 28%;
+    top: -3.4%;
+    width: 44%;
+    height: 9%;
+    rotate: -12deg;
+    background: #ffdf7dd9;
 }
-:lang(zh) .intro-role { font-size: clamp(26px, 2.7vw, 42px); line-height: 1.45; letter-spacing: -.025em; font-weight: 600; }
-.intro-description, .contact-section > p {
+.portrait { width: 100%; height: auto; }
+.signature-wordmark { width: 49%; height: auto; margin: 2.5% auto 0; }
+.bloom { width: .53em; rotate: 11deg; }
+.photo-print .bloom { position: absolute; width: 28%; bottom: 8%; right: -12%; color: #ffe153; }
+.sparkles { position: absolute; pointer-events: none; }
+.contact-section > p {
     margin: 22px auto 0;
     color: var(--muted);
     font-size: clamp(18px, 1.42vw, 22px);
@@ -349,7 +393,7 @@ main :is(.solid-button, .outline-button) {
 .section-title, .contact-section h2 {
     font-size: min(14vw, 198px);
     line-height: 1.08;
-    letter-spacing: -.043em;
+    letter-spacing: -.025em;
     font-weight: 700;
     text-align: center;
 }
@@ -369,7 +413,7 @@ main :is(.solid-button, .outline-button) {
 .feature-stage h2 {
     position: relative;
     width: min-content;
-    font-size: min(14.2vw, 202px);
+    font-size: min(15.75vw, 222px);
     text-align: left;
     line-height: .98;
 }
@@ -403,7 +447,7 @@ main :is(.solid-button, .outline-button) {
     font-size: clamp(26px, 3.1vw, 46px);
     line-height: 1.15;
     font-weight: 660;
-    letter-spacing: -.042em;
+    letter-spacing: -.028em;
 }
 .project-meta {
     color: var(--ink);
@@ -436,7 +480,7 @@ main :is(.solid-button, .outline-button) {
     font-size: clamp(38px, 4.55vw, 76px);
     font-weight: 635;
     line-height: 1.07;
-    letter-spacing: -.04em;
+    letter-spacing: -.026em;
     text-wrap: balance;
 }
 :lang(zh) .feature-statement { font-size: clamp(34px, 3.8vw, 62px); font-weight: 550; line-height: 1.45; }
@@ -526,7 +570,7 @@ main :is(.solid-button, .outline-button) {
     align-items: start;
 }
 .timeline-index { position: sticky; top: calc(var(--header-height) + 8svh); }
-.timeline-section h2 { text-align: left; font-size: min(8vw, 113px); }
+.timeline-section h2 { text-align: left; font-size: min(8.9vw, 127px); }
 .month-dial {
     position: relative;
     width: min(73%, 40svh, 370px);
@@ -540,7 +584,7 @@ main :is(.solid-button, .outline-button) {
 .dial-cursor { fill: currentColor; stroke: var(--canvas); stroke-width: 3; transform-origin: center; transform: rotate(calc(var(--read, 0) * 1turn)); }
 .dial-date { position: absolute; inset: 0; display: grid; justify-items: center; align-content: center; container-type: inline-size; }
 .dial-year { font-size: 8cqw; line-height: 1.3; font-weight: 500; letter-spacing: .06em; color: var(--muted); }
-.dial-window { height: 1em; overflow: hidden; line-height: 1; font-size: 36cqw; font-weight: 550; letter-spacing: -.06em; }
+.dial-window { height: 1em; overflow: hidden; line-height: 1; font-size: 36cqw; font-weight: 550; letter-spacing: -.03em; }
 .dial-reel { display: grid; text-align: center; transform: translateY(calc(var(--index, 0) * -1em)); }
 .dial-reel span { height: 1em; }
 .timeline-list { position: relative; }
@@ -606,7 +650,7 @@ main :is(.solid-button, .outline-button) {
     align-items: center;
     justify-items: center;
 }
-.tech-section h2 { grid-area: 2 / 1 / 3 / -1; font-size: min(14.85vw, 209px); }
+.tech-section h2 { grid-area: 2 / 1 / 3 / -1; font-size: min(16.2vw, 230px); }
 .technology-grid { display: contents; }
 .technology-grid li:nth-child(-n+5) { grid-row: 1; }
 .technology-grid li:nth-child(n+6) { grid-row: 3; }
@@ -687,11 +731,14 @@ main :is(.solid-button, .outline-button) {
 
 @media (max-width: 1000px) {
     .primary-nav { gap: 20px; }
-    .header-brand { font-size: 20px; gap: 7px; }
     .technology-grid li { padding: .76em .98em; }
+    .about-actions { gap: 10px; }
+    .about-actions a { padding-inline: 20px; font-size: 16px; }
+    .about-copy p { font-size: 17px; }
+    .about-copy .about-hello { font-size: 30px; }
     .project-description { font-size: 16px; }
     .project-rail-body h3 { font-size: 2.4vw; }
-    .intro-description, .contact-section > p { max-width: 74vw; }
+    .contact-section > p { max-width: 74vw; }
     .footer-inner { grid-template-columns: auto 1fr auto; }
     .footer-inner nav { justify-content: center; }
 }
@@ -740,6 +787,7 @@ main :is(.solid-button, .outline-button) {
     .menu-toggle[aria-expanded="true"] + .primary-nav { visibility: visible; pointer-events: auto; }
     .has-menu .primary-nav a { width: 100%; padding-block: 12px; font-size: 24px; line-height: 32px; }
     .has-menu .primary-nav a[aria-current]::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-right: .5em; }
+    .about-actions a { padding-inline: 16px; }
     .timeline-section .page-width { grid-template-columns: 1fr; gap: 60px; }
     .timeline-index { position: static; }
     .month-dial { display: none; }
@@ -754,21 +802,27 @@ main :is(.solid-button, .outline-button) {
     .technology-grid li { font-size: 1.8vw; }
 }
 
+@media (max-width: 680px), (max-width: 1024px) and (max-aspect-ratio: 4/5) {
+    .intro-motto { font-size: min(16.85vw, 146px); line-height: 1.1; }
+    .break-small { display: initial; }
+    .break-wide { display: none; }
+    .motto-star { margin-top: .21em; }
+    .flourish { top: 94%; }
+    .github-button { margin-top: clamp(42px, 10vw, 86px); }
+}
+
 @media (max-width: 680px) {
     :root { --header-height: 64px; --section-space: 84px; --gutter: clamp(18px, 6.15vw, 32px); }
-    .signature-wordmark { width: min(300px, 82vw); }
-    .splash-role { margin-top: 28px; font-size: 16px; line-height: 24px; }
-    .splash .splash-enter { margin-top: 28px; padding: 11px 24px; }
-    .intro-section { padding-block: max(50px, 13.5vw) calc(82px + var(--arc)); }
-    .intro-name { font-size: 18.9vw; }
-    .intro-name .rays { width: 13%; top: -30%; }
-    .intro-name .bloom { width: .72em; right: 1.55%; bottom: 88%; }
-    .intro-role { font-size: clamp(22px, 5.7vw, 31px); line-height: 1.3; margin-top: 44px; }
-    :lang(zh) .intro-role { font-size: clamp(19px, 5.2vw, 28px); line-height: 1.5; }
+    .intro-section { padding-block: 42px calc(44px + var(--arc)); }
+    .about-section { padding-block: 44px 66px; }
+    .about-section .page-width { grid-template-columns: 1fr; gap: 44px; }
+    .about-copy .section-title { font-size: 18vw; }
+    .about-copy p { max-width: none; font-size: clamp(17px, 4.5vw, 20px); }
+    .about-copy .about-hello { margin-top: .68em; font-size: clamp(28px, 7.4vw, 36px); }
+    .about-portrait { width: min(62%, 300px); justify-self: center; }
     .field-toggle { width: 40px; height: 40px; padding: 10px; }
-    :lang(zh) .intro-description, :lang(zh) .contact-section > p { white-space: pre-line; text-wrap: wrap; }
-    .intro-description { max-width: min(86%, 22em); font-size: 16px; line-height: 24px; margin-top: 18px; }
-    .intro-actions, .contact-actions { gap: 12px; margin-top: 32px; }
+    :lang(zh) .contact-section > p { white-space: pre-line; text-wrap: wrap; }
+    .about-actions, .contact-actions { gap: 12px; margin-top: 32px; }
     .solid-button, .outline-button {
         padding: 11px clamp(16px, 4.7vw, 24px);
         font-size: 16px;
@@ -776,7 +830,8 @@ main :is(.solid-button, .outline-button) {
         min-height: 50px;
         line-height: 24px;
     }
-    .feature-stage h2 { font-size: 15.25vw; }
+    .github-button { font-size: 18px; padding: 14px 24px; gap: 10px; }
+    .feature-stage h2 { font-size: 17.1vw; }
     .sparkles { left: calc(100% + .15em); width: .96em; }
     :lang(zh) .feature-stage h2 { font-size: 16.35vw; }
     .feature-stage { padding-block: 36px 72px; }
@@ -825,7 +880,7 @@ main :is(.solid-button, .outline-button) {
 }
 @media (max-width: 370px) {
     .solid-button, .outline-button { padding-inline: 10px; }
-    .intro-role, :lang(zh) .intro-role { font-size: 18px; }
+    .about-actions a { padding-inline: 10px; font-size: 15px; }
     .primary-nav { gap: 10px; }
     .primary-nav a { font-size: 12px; }
     .footer-inner { grid-template-columns: 1fr; gap: 10px; }
@@ -835,11 +890,11 @@ main :is(.solid-button, .outline-button) {
     .month-dial { width: min(70%, 37svh); margin-top: 30px; }
 }
 
-/* Reserve room above the ascenders for the flower, even on a landscape laptop. */
-@media (min-width: 681px) and (min-aspect-ratio: 3/2) {
-    .intro-section { padding-bottom: calc(15px + var(--arc)); }
-    .intro-role { font-size: clamp(24px, 2.6vw, 46px); margin-top: min(4.6vw, 86px); }
-    :lang(zh) .intro-role { font-size: clamp(23px, 2.27vw, 40px); }
-    .intro-description { margin-top: 16px; }
-    .intro-actions { margin-top: 24px; }
+@media (max-height: 530px) and (orientation: landscape) {
+    .intro-section { padding-block: 20px calc(8px + var(--arc)); }
+    .intro-motto { font-size: min(10.7vw, 16svh); }
+    .break-small { display: none; }
+    .break-wide { display: initial; }
+    .github-button { margin-top: 26px; padding-block: 8px; min-height: 44px; }
+    .about-jump { margin-top: 0; height: 42px; }
 }

@@ -4,7 +4,6 @@
     const canvas = document.querySelector(".orbit-field");
     const hero = canvas.parentElement;
     const toggle = hero.querySelector(".field-toggle");
-    const splash = document.getElementById("splash");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const contrast = matchMedia("(forced-colors: active)");
     const ctx = canvas.getContext("2d");
@@ -12,7 +11,7 @@
 
     let width, height, unit, spacing, points, palette;
     let frame, last, phase = 0, retreat = 0;
-    let entered = !splash.open, visible = false, paused = false;
+    let visible = false, paused = false;
     const focus = { x: .5, y: .48, vx: 0, vy: 0 };
     let pointer, pressure = 0, pulse = 0;
     const clamp = n => Math.max(0, Math.min(1, n));
@@ -65,8 +64,8 @@
         const size = Math.min(1.14, Math.max(.68, spacing / 36));
         const wave = .355 + .054 * Math.sin(t * 1.43);
         const twist = .11 * Math.cos(.72 * t);
-        const clearWidth = Math.min(.31 * width, 405);
-        const clearHeight = Math.min(height * .31, 233);
+        const clearWidth = Math.min(.42 * width, 630);
+        const clearHeight = Math.min(height * .32, 272);
         const action = pointer && pressure > .01;
         for (const point of points) {
             const dx = point.x - fx, dy = point.y - fy;
@@ -100,7 +99,7 @@
             const edgeY = Math.abs(y - height * .48) / clearHeight;
             const clearance = ease(clamp((Math.sqrt(edgeX * edgeX + edgeY * edgeY) - .58) * 1.62));
             const power = (.075 + .85 * swell + .14 * fold + .50 * wake) * point.depth;
-            const weight = clamp(power * (.34 + .66 * clearance));
+            const weight = clamp(power * (.16 + .84 * clearance));
             if (weight < .08) continue;
             const len = size * (weight * weight * 3.14 + .18);
             const ax = (u - v * bend) * len, ay = (v + u * bend) * len;
@@ -142,7 +141,7 @@
     }
 
     function invalidate() {
-        if (!entered || !visible || document.hidden || contrast.matches || !points) return;
+        if (!visible || document.hidden || contrast.matches || !points) return;
         frame ??= requestAnimationFrame(tick);
     }
 
@@ -177,9 +176,6 @@
         release();
         sync();
     });
-    function enter() { entered = true; invalidate(); }
-    splash.addEventListener("animationstart", event => { if (event.animationName === "leave-sheet") enter(); });
-    splash.addEventListener("close", enter);
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", sync);
     contrast.addEventListener("change", sync);

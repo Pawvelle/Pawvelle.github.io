@@ -4,6 +4,7 @@
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const compact = matchMedia("(max-width: 680px)");
     const intro = document.querySelector(".intro-section");
+    const portrait = document.querySelector(".about-portrait");
     const feature = document.querySelector(".feature-stage");
     const cover = document.querySelector(".project-feature-media");
     const statement = document.querySelector(".feature-statement");
@@ -59,6 +60,7 @@
         const h = innerHeight;
         const heroHeight = intro.offsetHeight;
         const retreat = clamp(scrollY / heroHeight);
+        const photo = portrait.getBoundingClientRect();
         const nextSheet = feature.getBoundingClientRect().top;
         const image = cover.getBoundingClientRect();
         const copy = statement.getBoundingClientRect();
@@ -76,8 +78,11 @@
         set(intro, "--dissolve", (1 - clamp(retreat / .81) ** 2).toFixed(3));
         set(intro, "--erase", clamp(retreat * 2).toFixed(3));
 
-        // The two headings exchange scale. Scale from the top-left corner
-        // so neither the baseline nor the stars cross the cover below.
+        // Read the stable frame, not its rotating child.
+        const tilt = .5 - clamp((h - photo.top) / (h + photo.height));
+        set(portrait, "--turn", (tilt * 16).toFixed(2) + "deg");
+
+        // Expand from the top left without crossing the cover below.
         const unfold = clamp((h - nextSheet) / (h * .63));
         set(feature, "--unfold", (1 - .24 * (1 - unfold) ** 2).toFixed(4));
         const opening = clamp((h - image.top) / Math.min(h * .4, image.height * .9));

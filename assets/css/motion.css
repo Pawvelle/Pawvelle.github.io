@@ -9,10 +9,7 @@
     --settle: cubic-bezier(.2, .75, .22, 1);
     --glide: cubic-bezier(.22, 1, .36, 1);
     --exchange: cubic-bezier(.65, 0, .25, 1);
-    --sheet-duration: 1000ms;
-    --sheet-ease: cubic-bezier(.76, 0, .24, 1);
     --signature-duration: 1100ms;
-    --signature-detail: 600ms;
     --lift: 16px;
     --recoil: cubic-bezier(.18, .81, .29, 1.28);
     --letter-beat: 31ms;
@@ -68,8 +65,8 @@
 @media (hover: hover) and (pointer: fine) {
     .primary-nav a:hover::after, .footer-inner nav a:hover::after { transform: scaleX(1); transform-origin: left; }
     .utility-button:hover, .contact-socials a:hover { background-color: var(--surface); }
-    .intro-actions .outline-button:hover, .outline-button:hover, .project-feature-card:hover .project-link { background-color: var(--ink); border-color: var(--ink); color: var(--canvas); }
-    .solid-button:hover { background-color: #82e449; }
+    .outline-button:hover, .project-feature-card:hover .project-link { background-color: var(--ink); border-color: var(--ink); color: var(--canvas); }
+    .solid-button:hover { background-color: #39d682; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -84,41 +81,40 @@
     }
     .solid-button:active, .outline-button:active, .utility-button:active { transform: scale(.97); }
 
-    /* Preserve the original signature timing, followed by one shared page turn. */
-    .splash[open] { will-change: transform; }
-    .signature-wordmark { animation: signature-in var(--signature-duration) var(--glide) 100ms both; }
-    .splash-role, .splash-enter {
-        --lift: 12px;
-        transform: translateY(0);
-        animation: rise var(--signature-detail) var(--glide) 760ms both;
+    /* The bio is the entrance. No overlay, scroll lock or JS reveal gate. */
+    .intro-motto [data-letters] {
+        animation: speak var(--cinematic) var(--glide) var(--delay, 0ms) backwards;
     }
-    .splash-enter { animation-delay: 930ms; }
-    .splash.loading .splash-content > * { animation-play-state: paused; }
-    .splash[open].leaving { animation: leave-sheet var(--sheet-duration) var(--sheet-ease) both; }
-    .splash[open].leaving ~ .site-shell { animation: enter-sheet var(--sheet-duration) var(--sheet-ease) both; }
-    .splash.leaving ~ .site-shell .orbit-field { animation: expand var(--signature-duration) var(--glide) 490ms backwards; }
-    .splash.leaving ~ .site-shell .intro-role,
-    .splash.leaving ~ .site-shell .intro-description,
-    .splash.leaving ~ .site-shell .intro-actions {
-        animation: rise var(--section) var(--glide) calc(460ms + var(--order) * var(--beat)) backwards;
+    .intro-motto > [data-letters]:nth-of-type(2) { --delay: calc(1.5 * var(--beat)); }
+    .intro-motto > [data-letters]:nth-of-type(3) { --delay: calc(3 * var(--beat)); }
+    .last-word { --delay: calc(4 * var(--beat)); }
+    .motto-star {
+        animation: bloom var(--section) var(--recoil) calc(7 * var(--beat)) backwards;
+        transition: transform var(--component) var(--recoil);
     }
-    .intro-role { --order: 1; }
-    .intro-description { --order: 2; }
-    .intro-actions { --order: 3; }
-
-    /* The strokes and type enter in reading order. The underline unwrites
-       as the next sheet rolls up, including on a reverse scroll. */
-    .splash.leaving ~ .site-shell .rays path { animation: draw-mark var(--component) var(--glide) 640ms backwards; }
-    .splash.leaving ~ .site-shell .intro-name .bloom { animation: bloom var(--section) var(--recoil) 830ms backwards; }
-    .splash.leaving ~ .site-shell .flourish path { animation: draw-mark var(--component) var(--glide) 860ms backwards; }
-    .splash.leaving ~ .site-shell .flourish path + path { animation-delay: 980ms; }
-    .splash.leaving ~ .site-shell .intro-role strong::before { animation: highlight var(--component) var(--glide) 960ms backwards; }
+    .motto-star:is(:hover, :active) { transform: scale(1.09) rotate(36deg); }
+    .flourish path { animation: draw-mark var(--component) var(--glide) calc(8 * var(--beat)) backwards; }
+    .github-button:not(:focus-visible), .about-jump:not(:focus-visible) {
+        animation: rise var(--section) var(--glide) calc(6 * var(--beat)) backwards;
+    }
+    .about-jump:not(:focus-visible) { animation-delay: calc(8 * var(--beat)); }
+    .about-copy p.arrived { animation: rise var(--section) var(--glide) var(--beat) backwards; }
+    .about-copy .about-hello.arrived { animation-name: cut; }
+    .about-actions.arrived a { animation: rise var(--section) var(--glide) backwards; }
+    .about-actions.arrived a + a { animation-delay: var(--beat); }
+    .photo-print { transform: rotate(var(--turn, 0deg)); }
+    .about-portrait.arrived .photo-print { animation: set-photo var(--cinematic) var(--glide) backwards; }
+    /* On a slow scroll the caption may arrive long after the top of the photo. */
+    .signature-wordmark.arrived {
+        animation: signature-in var(--signature-duration) var(--glide) calc(3 * var(--beat)) backwards;
+    }
+    .about-portrait.arrived .bloom { animation: bloom var(--section) var(--recoil) var(--component) backwards; }
     .intro-copy:not(:has(:focus-visible)) {
         transform-origin: center bottom;
         transform: scale(var(--shrink, 1));
         opacity: var(--dissolve, 1);
     }
-    .flourish path, .rays path { stroke-dasharray: 1; stroke-dashoffset: var(--erase, 0); }
+    .flourish path { stroke-dasharray: 1; stroke-dashoffset: var(--erase, 0); }
     .bloom { transition: transform var(--component) var(--recoil); }
     .bloom .wink { transform-origin: 10px -5px; transition: transform var(--micro) var(--settle); }
     .bloom:is(:hover, :active) { transform: rotate(26deg) scale(1.12); }
@@ -187,14 +183,14 @@
     .footer-profile img.arrived { animation: signature-in var(--cinematic) var(--glide) backwards; }
     .project-rail-item.arrived .project-rail-card:focus-visible,
     .contact-actions.arrived a:focus-visible, .contact-socials.arrived a:focus-visible,
-    .intro-actions:focus-within { animation: none; }
+    .about-actions.arrived a:focus-visible { animation: none; }
     .language-change { animation: typeset var(--component) var(--glide); }
 }
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
     .lang-toggle:hover svg { transform: rotate(-21deg); }
-    .intro-actions a:hover .arrow { transform: translateY(3px); }
-    .contact-actions a:hover .arrow, .project-rail-card:hover .arrow { transform: translate(2px, -2px); }
+    .about-jump:hover .arrow, .about-actions a:hover .arrow { transform: translateY(3px); }
+    .github-button:hover .arrow, .contact-actions a:hover .arrow, .project-rail-card:hover .arrow { transform: translate(2px, -2px); }
     .project-feature-card:hover .project-link .arrow { animation: exchange var(--component) var(--exchange); }
     .project-feature-card:is(:hover, :focus-visible) .orbit-ring { animation: trace var(--cinematic) var(--glide); }
     .project-feature-card:hover img { scale: 1.022; }
@@ -229,9 +225,14 @@
     from { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateY(12px) scale(.985); }
     to { opacity: 1; clip-path: inset(0); transform: translateY(0) scale(1); }
 }
-@keyframes leave-sheet { to { transform: translateY(-100%); } }
-@keyframes enter-sheet { from { transform: translateY(100dvh); } }
-@keyframes expand { from { opacity: 0; } }
+@keyframes speak {
+    from { clip-path: inset(0 -12% 100%); transform: translateY(.36em); }
+    to { clip-path: inset(-20% -12%); transform: none; }
+}
+@keyframes set-photo {
+    from { opacity: 0; translate: 0 16%; rotate: -5deg; }
+    75% { opacity: 1; rotate: 7deg; }
+}
 @keyframes trace {
     from { opacity: .9; stroke-dasharray: 1; stroke-dashoffset: 1; }
     65% { opacity: .65; stroke-dasharray: 1; stroke-dashoffset: 0; }
@@ -256,7 +257,6 @@
 @keyframes typeset { from { opacity: .45; transform: translateY(4px); } }
 @keyframes bloom { from { transform: rotate(-55deg) scale(.1); opacity: 0; } }
 @keyframes draw-mark { from { stroke-dashoffset: 1; } }
-@keyframes highlight { from { transform: scaleX(0); } }
 @keyframes exchange {
     48% { opacity: 0; transform: translate(75%, -75%); }
     49% { opacity: 0; transform: translate(-75%, 75%); }
@@ -284,13 +284,6 @@
     .is-setting .glyph { animation: drop-letter var(--section) var(--glide) calc(var(--i) * var(--letter-beat)) backwards; }
     .tech-section .is-setting .glyph { animation-name: stretch-letter; }
     .contact-section .is-setting .glyph { animation-name: gather-letter; }
-    .intro-name .is-setting .glyph {
-        animation: set-letter var(--component) var(--glide) calc(430ms + var(--i) * var(--step)) backwards;
-    }
-}
-@keyframes set-letter {
-    from { opacity: 0; transform: translateY(.2em) rotate(3deg); }
-    65% { opacity: 1; transform: translateY(-.025em); }
 }
 @keyframes drop-letter {
     from { clip-path: inset(0 0 100%); color: var(--pigment); transform: translateY(.14em) rotate(var(--lean)) scaleY(.66); }

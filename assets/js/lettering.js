@@ -3,6 +3,7 @@
 (() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
     function setup(word) {
+        const motto = word.closest(".intro-motto");
         const gather = !!word.closest(".contact-section");
         let glyphs = [], frame, release, point, size, line, stacked;
 
@@ -60,7 +61,7 @@
             const activeRow = Math.floor(py / line);
             // Give the whole line some room on either side of the lifted ink.
             // A local push alone would just squeeze the next pair of letters.
-            const close = stacked && activeRow > 0;
+            const close = (stacked && activeRow > 0) || (motto && bounds.top > motto.getBoundingClientRect().top + 1);
             const lift = close ? .05 : point.buttons ? .21 : .135;
             const expansion = close ? .055 : .15;
             for (const { ink, x, row } of glyphs) {
@@ -107,14 +108,8 @@
             // Restore the native line even if a stylesheet or animation is interrupted.
             release = setTimeout(reset, 2000);
         }
-        if (word.closest(".intro-name")) {
-            document.getElementById("splash").addEventListener("animationstart", event => {
-                if (event.animationName === "leave-sheet") enter();
-            });
-        } else {
-            word.addEventListener("typeset", enter);
-            word.addEventListener("untypeset", reset);
-        }
+        word.addEventListener("typeset", enter);
+        word.addEventListener("untypeset", reset);
         word.addEventListener("pointermove", play);
         word.addEventListener("pointerdown", play);
         word.addEventListener("pointerup", event => {

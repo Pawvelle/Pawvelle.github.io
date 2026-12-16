@@ -2,7 +2,7 @@ const I18N = {
     en: {
         "meta.desc": "Pawvelle — a personal archive of code, projects, and technical exploration.",
         "access.skip": "Skip to content",
-        "aria.intro": "Pawvelle · Go to intro",
+        "aria.intro": "Back to top",
         "aria.primary": "Primary navigation",
         "aria.social": "Social profiles",
         "aria.menu": "Menu",
@@ -14,10 +14,12 @@ const I18N = {
         "nav.timeline": "Timeline",
         "nav.work": "Projects",
         "nav.contact": "Contact",
-        "intro.study": "CST Undergraduate",
-        "intro.field": "LLM &",
-        "intro.role": "AI Agent Developer",
-        "intro.copy": "Building AI agents, exploring LLMs, and turning ideas into useful systems.",
+        "nav.about": "About Me",
+        "aria.about": "Scroll to About Me",
+        "intro.github": "Visit my GitHub",
+        "about.hello": "Hi, I’m Pawvelle.",
+        "about.bio": "I’m a Computer Science and Technology undergraduate building AI agents. I’m curious about how language models reason, use tools, and interact with people.",
+        "about.interests": "I also love anime and clean design.",
         "intro.link.work": "View Projects",
         "intro.link.contact": "Get in Touch",
         "stack.title": "Tech Stack",
@@ -56,7 +58,7 @@ const I18N = {
     zh: {
         "meta.desc": "Pawvelle — 一个关于代码、项目与技术探索的个人档案。",
         "access.skip": "跳到主要内容",
-        "aria.intro": "Pawvelle · 返回简介",
+        "aria.intro": "回到顶部",
         "aria.primary": "主导航",
         "aria.social": "社交平台",
         "aria.menu": "菜单",
@@ -68,10 +70,12 @@ const I18N = {
         "nav.timeline": "时间线",
         "nav.work": "项目",
         "nav.contact": "联系",
-        "intro.study": "计算机科学与技术本科生",
-        "intro.field": "大语言模型与",
-        "intro.role": "AI 智能体开发者",
-        "intro.copy": "构建 AI 智能体，探索大语言模型，\n并将想法转化为实用系统",
+        "nav.about": "关于我",
+        "aria.about": "向下滚动到关于我",
+        "intro.github": "访问我的 GitHub",
+        "about.hello": "嗨，我是 Pawvelle。",
+        "about.bio": "我是一名计算机科学与技术专业的本科生，平时在做 AI 智能体开发。我很好奇，大语言模型是怎么推理、使用工具，又是怎么和人交流的。",
+        "about.interests": "写代码之外，我也喜欢动漫和简洁的设计。",
         "intro.link.work": "查看项目",
         "intro.link.contact": "与我联系",
         "stack.title": "技术栈",
@@ -168,41 +172,6 @@ function applyLang(lang) {
 }
 
 applyLang(currentLang);
-
-(function setupOpening() {
-    const splash = document.getElementById("splash");
-    if (!splash.open) return;
-    // Chrome may restore a previous scroll offset behind the modal on reload.
-    // Only align this entrance; leave anchor visits and history navigation alone.
-    function alignOpening() {
-        if (!location.hash && window.scrollY) window.scrollTo({ top: 0, behavior: "instant" });
-    }
-    splash.addEventListener("cancel", alignOpening);
-    splash.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" && event.target.matches("form")) {
-            event.preventDefault();
-            event.target.requestSubmit();
-        }
-    });
-    splash.addEventListener("submit", (event) => {
-        alignOpening();
-        // The native dialog form still works without the transition or this listener.
-        if (!splash.getAnimations || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        event.preventDefault();
-        if (splash.classList.contains("leaving")) return;
-        splash.classList.add("leaving");
-        const slide = splash.getAnimations().map((animation) => animation.finished);
-        Promise.allSettled(slide).then(() => splash.close());
-    });
-    splash.addEventListener("close", () => {
-        const intro = document.getElementById("intro");
-        if (!location.hash) intro.focus({ preventScroll: true });
-        if (!splash.classList.contains("leaving")) return;
-        const settling = intro.getAnimations({ subtree: true }).map((animation) => animation.finished);
-        Promise.allSettled(settling).then(() => splash.classList.remove("leaving"));
-    });
-    window.addEventListener("hashchange", () => splash.close(), { once: true });
-})();
 
 langToggles.forEach((button) => {
     button.addEventListener("click", () => {
