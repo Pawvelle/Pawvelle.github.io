@@ -40,225 +40,258 @@
     <link rel="stylesheet" href="assets/css/motion.css">
 </head>
 <body>
-    <a class="skip-link" href="#intro" data-i18n="access.skip">Skip to content</a>
+    <dialog class="splash" id="splash" aria-label="Pawvelle">
+        <form method="dialog" class="splash-content" tabindex="-1" autofocus>
+            <img class="signature-wordmark" src="assets/images/pawvelle-signature.png" alt="Pawvelle" width="1422" height="624" fetchpriority="high">
+            <p class="splash-role">AI Agent Developer</p>
+            <button type="submit" class="outline-button splash-enter"><span>See Portfolio</span></button>
+        </form>
+    </dialog>
+    <script>
+        // Open before the first paint. A deep link or a script-free visit goes straight to the page.
+        (function () {
+            const splash = document.getElementById("splash");
+            if (location.hash || !splash.showModal) return;
+            const signature = splash.querySelector("img");
+            if (!signature.complete) {
+                const ready = () => splash.classList.remove("loading");
+                splash.classList.add("loading");
+                signature.addEventListener("load", ready, { once: true });
+                signature.addEventListener("error", ready, { once: true });
+                setTimeout(ready, 1800);
+            }
+            splash.showModal();
+        })();
+    </script>
 
-    <header class="site-header" id="top">
-        <div class="page-width header-inner">
-            <a class="header-brand" href="#intro" aria-label="Go to intro" data-i18n-aria="aria.intro">
-                <img src="assets/images/avatar.webp" alt="" width="40" height="40">
-            </a>
+    <div class="site-shell">
+        <a class="skip-link" href="#intro" data-i18n="access.skip">Skip to content</a>
 
-            <button class="utility-button menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu" data-i18n-aria="aria.menu">
-                <span></span><span></span>
-            </button>
-            <nav id="navigation" class="primary-nav" aria-label="Primary navigation" data-i18n-aria="aria.primary">
-                <a href="#selected-work" data-i18n="nav.selected">Selected Projects</a>
-                <a href="#timeline" data-i18n="nav.timeline">Timeline</a>
-                <a href="#tech-stack" data-i18n="nav.stack">Tech Stack</a>
-                <a href="#contact" data-i18n="nav.contact">Contact</a>
-            </nav>
+        <header class="site-header" id="top">
+            <div class="page-width header-inner">
+                <a class="header-brand" href="#intro" aria-label="Go to intro" data-i18n-aria="aria.intro">
+                    <img src="assets/images/avatar.webp" alt="" width="40" height="40">
+                </a>
 
-            <div class="header-tools" role="group" aria-label="Display controls" data-i18n-aria="aria.display">
-                <button class="utility-button theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">
-                    <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.2A8.2 8.2 0 0 1 8.8 4 8.2 8.2 0 1 0 20 15.2Z"/></svg>
-                    <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M6.35 17.65l-1.42 1.42M19.07 4.93l-1.42 1.42"/></svg>
+                <button class="utility-button menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu" data-i18n-aria="aria.menu">
+                    <span></span><span></span>
                 </button>
-                <button class="utility-button lang-toggle" type="button" data-lang-toggle aria-label="中文 · Switch language" title="Switch language">
-                    <span data-lang-label>中文</span>
-                </button>
-            </div>
-        </div>
-    </header>
+                <nav id="navigation" class="primary-nav" aria-label="Primary navigation" data-i18n-aria="aria.primary">
+                    <a href="#selected-work" data-i18n="nav.selected">Selected Projects</a>
+                    <a href="#timeline" data-i18n="nav.timeline">Timeline</a>
+                    <a href="#tech-stack" data-i18n="nav.stack">Tech Stack</a>
+                    <a href="#contact" data-i18n="nav.contact">Contact</a>
+                </nav>
 
-    <main>
-        <section class="intro-section" id="intro" tabindex="-1" aria-labelledby="name">
-            <div class="intro-copy">
-                <h1 class="intro-name" id="name"><span>Pawvelle</span></h1>
-                <p class="intro-role">
-                    <span data-i18n="intro.study">CST Undergraduate</span>
-                    <span class="role-break" aria-hidden="true">·</span>
-                    <span data-i18n="intro.role">LLM &amp; AI Agent Developer</span>
-                </p>
-                <p class="intro-description" data-i18n="intro.copy">Building AI agents, exploring LLMs, and turning ideas into useful systems.</p>
-                <div class="intro-actions">
-                    <a class="solid-button" href="#selected-work"><span data-i18n="intro.link.work">View Projects</span><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a>
-                    <a class="outline-button" href="#contact" data-i18n="intro.link.contact">Get in Touch</a>
+                <div class="header-tools" role="group" aria-label="Display controls" data-i18n-aria="aria.display">
+                    <button class="utility-button theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">
+                        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.2A8.2 8.2 0 0 1 8.8 4 8.2 8.2 0 1 0 20 15.2Z"/></svg>
+                        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M6.35 17.65l-1.42 1.42M19.07 4.93l-1.42 1.42"/></svg>
+                    </button>
+                    <button class="utility-button lang-toggle" type="button" data-lang-toggle aria-label="中文 · Switch language" title="Switch language">
+                        <span data-lang-label>中文</span>
+                    </button>
                 </div>
             </div>
-        </section>
+        </header>
 
-        <section class="projects-section page-width" id="selected-work">
-            <h2 class="section-title" data-reveal data-i18n="selected.title">Selected Projects</h2>
-            <article class="project-feature">
-                <a class="project-feature-card" href="https://github.com/Pawvelle/MineCompanion" target="_blank" rel="noopener">
-                    <picture class="project-feature-media">
-                        <source media="(prefers-color-scheme: dark)" srcset="assets/images/projects/minecompanion-dark.webp">
-                        <img class="project-cover" src="assets/images/projects/minecompanion-light.webp" alt="" width="1920" height="960" fetchpriority="high">
-                    </picture>
-                    <div class="project-feature-body" data-reveal>
-                        <h3 data-i18n="selected.1.title">MineCompanion</h3>
-                        <time class="project-meta" datetime="2026-12">2026.12</time>
-                        <p data-i18n="selected.1.desc">An AI companion and 3D building studio for Minecraft Java Edition.</p>
-                        <span class="project-link"><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        <main>
+            <section class="intro-section" id="intro" tabindex="-1" aria-labelledby="name">
+                <svg class="orbit-field" aria-hidden="true" viewBox="0 0 1440 680" preserveAspectRatio="none"></svg>
+                <div class="intro-copy">
+                    <h1 class="intro-name" id="name"><span data-letters>Pawvelle</span></h1>
+                    <p class="intro-role">
+                        <span data-i18n="intro.study">CST Undergraduate</span>
+                        <span data-i18n="intro.role">LLM &amp; AI Agent Developer</span>
+                    </p>
+                    <p class="intro-description" data-i18n="intro.copy">Building AI agents, exploring LLMs, and turning ideas into useful systems.</p>
+                    <div class="intro-actions">
+                        <a class="solid-button" href="#selected-work"><span data-i18n="intro.link.work">View Projects</span><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a>
+                        <a class="outline-button" href="#contact" data-i18n="intro.link.contact">Get in Touch</a>
                     </div>
-                </a>
-            </article>
+                </div>
+            </section>
 
-            <div class="project-rail-track">
-                <article class="project-rail-item" data-reveal>
-                    <div class="project-rail-card">
-                        <div class="project-rail-media project-rail-media--utavelle">
-                            <img src="assets/images/projects/utavelle-icon.svg" alt="" width="1800" height="1800" loading="lazy">
-                        </div>
-                        <div class="project-rail-body">
-                            <h3 data-i18n="selected.2.title">Utavelle</h3>
-                            <p class="project-meta" data-i18n="selected.2.meta">In Progress · 2026</p>
-                        </div>
-                    </div>
-                </article>
-                <article class="project-rail-item" data-reveal>
-                    <div class="project-rail-card">
-                        <div class="project-rail-media project-rail-media--minesymphony">
-                            <img src="assets/images/projects/minesymphony.webp" alt="" width="900" height="900" loading="lazy">
-                        </div>
-                        <div class="project-rail-body">
-                            <h3 data-i18n="selected.3.title">MineSymphony</h3>
-                            <p class="project-meta" data-i18n="selected.3.meta">In Progress · 2026</p>
-                        </div>
-                    </div>
-                </article>
-                <article class="project-rail-item" data-reveal>
-                    <a class="project-rail-card" href="https://github.com/Pawvelle/opengl-roly-punch-arena" target="_blank" rel="noopener">
-                        <div class="project-rail-media">
-                            <img src="assets/images/projects/rolypunch-arena-square.jpg" alt="" width="900" height="900" loading="lazy">
-                        </div>
-                        <div class="project-rail-body">
-                            <h3 data-i18n="selected.4.title">RolyPunch Arena</h3>
-                            <p class="project-meta">2026.06 <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></p>
+            <section class="projects-section page-width" id="selected-work">
+                <h2 class="section-title" data-reveal data-i18n="selected.title">Selected Projects</h2>
+                <article class="project-feature">
+                    <a class="project-feature-card" href="https://github.com/Pawvelle/MineCompanion" target="_blank" rel="noopener">
+                        <picture class="project-feature-media">
+                            <source media="(prefers-color-scheme: dark)" srcset="assets/images/projects/minecompanion-dark.webp">
+                            <img class="project-cover" src="assets/images/projects/minecompanion-light.webp" alt="" width="1920" height="960" fetchpriority="high">
+                        </picture>
+                        <div class="project-feature-body" data-reveal>
+                            <h3 data-i18n="selected.1.title">MineCompanion</h3>
+                            <time class="project-meta" datetime="2026-12">2026.12</time>
+                            <p data-i18n="selected.1.desc">An AI companion and 3D building studio for Minecraft Java Edition.</p>
+                            <span class="project-link" aria-hidden="true">
+                                <svg class="orbit-ring" viewBox="0 0 52 52"><circle cx="26" cy="26" r="25" pathLength="1"/></svg>
+                                <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+                            </span>
                         </div>
                     </a>
                 </article>
-            </div>
-        </section>
 
-        <section class="timeline-section" id="timeline">
-            <div class="page-width">
-                <h2 class="section-title" data-reveal data-i18n="timeline.title">Timeline</h2>
-                <div class="timeline-list">
-                    <article class="timeline-item" data-reveal>
-                        <div class="timeline-card">
-                            <time datetime="2026-11">2026.11</time>
-                            <h3 data-i18n="timeline.7.title">Annual Exemplary Student, School of Computer Science and Artificial Intelligence (HUE)</h3>
-                            <p data-i18n="timeline.7.desc">Recognized as a Learning Pioneer in the college's annual Exemplary Student awards.</p>
+                <div class="project-rail-track">
+                    <article class="project-rail-item" data-reveal>
+                        <div class="project-rail-card">
+                            <div class="project-rail-media project-rail-media--utavelle">
+                                <img src="assets/images/projects/utavelle-icon.svg" alt="" width="1800" height="1800" loading="lazy">
+                            </div>
+                            <div class="project-rail-body">
+                                <h3 data-i18n="selected.2.title">Utavelle</h3>
+                                <p class="project-meta" data-i18n="selected.2.meta">In Progress · 2026</p>
+                                <p class="project-description" data-i18n="selected.2.desc">A browser-based lyric PV creation tool with beat synchronization, visual choreography, and local video export.</p>
+                            </div>
                         </div>
                     </article>
-                    <article class="timeline-item" data-reveal>
-                        <div class="timeline-card">
-                            <time datetime="2026-10">2026.10</time>
-                            <h3 data-i18n="timeline.6.title">University First-Class Scholarship (HUE)</h3>
-                            <p data-i18n="timeline.6.desc">Kept up with coursework between commits.</p>
+                    <article class="project-rail-item" data-reveal>
+                        <div class="project-rail-card">
+                            <div class="project-rail-media project-rail-media--minesymphony">
+                                <img src="assets/images/projects/minesymphony.webp" alt="" width="900" height="900" loading="lazy">
+                            </div>
+                            <div class="project-rail-body">
+                                <h3 data-i18n="selected.3.title">MineSymphony</h3>
+                                <p class="project-meta" data-i18n="selected.3.meta">In Progress · 2026</p>
+                                <p class="project-description" data-i18n="selected.3.desc">A Minecraft multi-agent benchmark framework with unprivileged RGB policies, bounded message routing, and shared-world evaluation.</p>
+                            </div>
                         </div>
                     </article>
-                    <article class="timeline-item" data-reveal>
-                        <div class="timeline-card">
-                            <time datetime="2026-09">2026.09</time>
-                            <h3 data-i18n="timeline.5.title">2026 Contemporary Undergraduate Mathematical Contest in Modeling (CUMCM)</h3>
-                            <p data-i18n="timeline.5.desc">Served as the modeler and also contributed as the programmer.</p>
-                        </div>
-                    </article>
-                    <article class="timeline-item" data-reveal>
-                        <div class="timeline-card">
-                            <time datetime="2026-07">2026.07</time>
-                            <h3 data-i18n="timeline.4.title">The 28th China Robot and Artificial Intelligence Competition (CRAIC) — National Finals</h3>
-                            <p data-i18n="timeline.4.desc">Contributed to robot algorithm and neural network design, winning the National Second Prize.</p>
-                        </div>
-                    </article>
-                    <article class="timeline-item" data-reveal>
-                        <div class="timeline-card">
-                            <time datetime="2026-06">2026.06</time>
-                            <h3 data-i18n="timeline.2.title">The 14th Hubei “Challenge Cup” Business Plan Competition</h3>
-                            <p data-i18n="timeline.2.desc">Participated in AI solution design and project innovation, winning the Hubei Provincial Second Prize.</p>
-                        </div>
-                    </article>
-                    <article class="timeline-item" data-reveal>
-                        <div class="timeline-card">
-                            <time datetime="2026-06">2026.06</time>
-                            <h3 data-i18n="timeline.1.title">The 28th China Robot and Artificial Intelligence Competition (CRAIC)</h3>
-                            <p data-i18n="timeline.1.desc">Contributed to robot system optimization, winning the Hubei Provincial Second Prize.</p>
-                        </div>
-                    </article>
-                    <article class="timeline-item" data-reveal>
-                        <div class="timeline-card">
-                            <time datetime="2026-05">2026.05</time>
-                            <h3 data-i18n="timeline.3.title">The 28th Central South Regional Competition of Chinese Collegiate Computing Competition</h3>
-                            <p data-i18n="timeline.3.desc">Contributed to project development and code organization, and received the Third Prize.</p>
-                        </div>
+                    <article class="project-rail-item" data-reveal>
+                        <a class="project-rail-card" href="https://github.com/Pawvelle/opengl-roly-punch-arena" target="_blank" rel="noopener">
+                            <div class="project-rail-media">
+                                <img src="assets/images/projects/rolypunch-arena-square.jpg" alt="" width="900" height="900" loading="lazy">
+                            </div>
+                            <div class="project-rail-body">
+                                <h3 data-i18n="selected.4.title">RolyPunch Arena</h3>
+                                <p class="project-meta">2026.06 <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></p>
+                                <p class="project-description" data-i18n="selected.4.desc">A 3D interactive scene built with C++ and OpenGL, featuring impact feedback, physical motion, and camera control.</p>
+                            </div>
+                        </a>
                     </article>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <section class="tech-section section-band" id="tech-stack">
-            <div class="page-width">
-                <h2 class="section-title" data-reveal data-i18n="stack.title">Tech Stack</h2>
-                <ul class="technology-grid">
-                    <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/python.svg" alt="" width="96" height="96"><span>Python</span></li>
-                    <li data-reveal><img class="tech-logo tech-logo--monochrome" loading="lazy" src="assets/icons/marks/java.svg" alt="" width="96" height="96"><span>Java</span></li>
-                    <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/javascript.svg" alt="" width="96" height="96"><span>JavaScript</span></li>
-                    <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/pytorch.svg" alt="" width="96" height="96"><span>PyTorch</span></li>
-                    <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/numpy.svg" alt="" width="96" height="96"><span>NumPy</span></li>
-                    <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/jupyter.svg" alt="" width="96" height="96"><span>Jupyter</span></li>
-                    <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/git.svg" alt="" width="96" height="96"><span>Git</span></li>
-                    <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/github.svg" alt="" width="96" height="96"><span>GitHub</span></li>
-                    <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/anaconda.svg" alt="" width="96" height="96"><span>Anaconda</span></li>
-                    <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/linux.svg" alt="" width="96" height="96"><span>Linux</span></li>
-                </ul>
-            </div>
-        </section>
+            <section class="timeline-section" id="timeline">
+                <div class="page-width">
+                    <h2 class="section-title" data-reveal data-i18n="timeline.title">Timeline</h2>
+                    <div class="timeline-list">
+                        <article class="timeline-item" data-reveal>
+                            <div class="timeline-card">
+                                <time datetime="2026-11">2026.11</time>
+                                <h3 data-i18n="timeline.7.title">Annual Exemplary Student, School of Computer Science and Artificial Intelligence (HUE)</h3>
+                                <p data-i18n="timeline.7.desc">Recognized as a Learning Pioneer in the college's annual Exemplary Student awards.</p>
+                            </div>
+                        </article>
+                        <article class="timeline-item" data-reveal>
+                            <div class="timeline-card">
+                                <time datetime="2026-10">2026.10</time>
+                                <h3 data-i18n="timeline.6.title">University First-Class Scholarship (HUE)</h3>
+                                <p data-i18n="timeline.6.desc">Kept up with coursework between commits.</p>
+                            </div>
+                        </article>
+                        <article class="timeline-item" data-reveal>
+                            <div class="timeline-card">
+                                <time datetime="2026-09">2026.09</time>
+                                <h3 data-i18n="timeline.5.title">2026 Contemporary Undergraduate Mathematical Contest in Modeling (CUMCM)</h3>
+                                <p data-i18n="timeline.5.desc">Served as the modeler and also contributed as the programmer.</p>
+                            </div>
+                        </article>
+                        <article class="timeline-item" data-reveal>
+                            <div class="timeline-card">
+                                <time datetime="2026-07">2026.07</time>
+                                <h3 data-i18n="timeline.4.title">The 28th China Robot and Artificial Intelligence Competition (CRAIC) — National Finals</h3>
+                                <p data-i18n="timeline.4.desc">Contributed to robot algorithm and neural network design, winning the National Second Prize.</p>
+                            </div>
+                        </article>
+                        <article class="timeline-item" data-reveal>
+                            <div class="timeline-card">
+                                <time datetime="2026-06">2026.06</time>
+                                <h3 data-i18n="timeline.2.title">The 14th Hubei “Challenge Cup” Business Plan Competition</h3>
+                                <p data-i18n="timeline.2.desc">Participated in AI solution design and project innovation, winning the Hubei Provincial Second Prize.</p>
+                            </div>
+                        </article>
+                        <article class="timeline-item" data-reveal>
+                            <div class="timeline-card">
+                                <time datetime="2026-06">2026.06</time>
+                                <h3 data-i18n="timeline.1.title">The 28th China Robot and Artificial Intelligence Competition (CRAIC)</h3>
+                                <p data-i18n="timeline.1.desc">Contributed to robot system optimization, winning the Hubei Provincial Second Prize.</p>
+                            </div>
+                        </article>
+                        <article class="timeline-item" data-reveal>
+                            <div class="timeline-card">
+                                <time datetime="2026-05">2026.05</time>
+                                <h3 data-i18n="timeline.3.title">The 28th Central South Regional Competition of Chinese Collegiate Computing Competition</h3>
+                                <p data-i18n="timeline.3.desc">Contributed to project development and code organization, and received the Third Prize.</p>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
 
-        <section class="contact-section" id="contact">
-            <h2 data-reveal data-i18n="contact.title">LET’S CONNECT</h2>
-            <p data-reveal data-i18n="contact.copy">Turning a few worthwhile ideas into things that can actually run.</p>
-            <div class="contact-actions" data-reveal>
-                <a class="solid-button" href="https://github.com/Pawvelle" target="_blank" rel="noopener">GitHub <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-                <a class="outline-button" href="mailto:pawvelle.mew@gmail.com"><span data-i18n="contact.email">Email</span> <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-            </div>
-            <nav class="contact-socials" aria-label="Social profiles" data-i18n-aria="aria.social">
-                <a href="https://x.com/pawvelle" target="_blank" rel="noopener" aria-label="X" title="X">
-                    <img loading="lazy" src="assets/icons/marks/x.svg" alt="" width="20" height="20">
-                </a>
-                <a href="https://www.instagram.com/pawvelle.mew/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">
-                    <img loading="lazy" src="assets/icons/marks/instagram.svg" alt="" width="20" height="20">
-                </a>
-                <a href="https://www.youtube.com/channel/UCteuaOQ6GAZcRva0drNDjNw" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube">
-                    <img loading="lazy" src="assets/icons/marks/youtube.svg" alt="" width="20" height="20">
-                </a>
-                <a href="https://space.bilibili.com/1768745957" target="_blank" rel="noopener" aria-label="Bilibili" title="Bilibili">
-                    <img loading="lazy" src="assets/icons/marks/bilibili.svg" alt="" width="20" height="20">
-                </a>
-                <a href="https://www.xiaohongshu.com/user/profile/61bdd2a60000000010009a47" target="_blank" rel="noopener" aria-label="小红书" title="小红书">
-                    <img loading="lazy" src="assets/icons/marks/xiaohongshu.svg" alt="" width="20" height="20">
-                </a>
-            </nav>
-        </section>
-    </main>
+            <section class="tech-section section-band" id="tech-stack">
+                <div class="page-width">
+                    <h2 class="section-title" data-reveal data-i18n="stack.title">Tech Stack</h2>
+                    <ul class="technology-grid">
+                        <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/python.svg" alt="" width="96" height="96"><span>Python</span></li>
+                        <li data-reveal><img class="tech-logo tech-logo--monochrome" loading="lazy" src="assets/icons/marks/java.svg" alt="" width="96" height="96"><span>Java</span></li>
+                        <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/javascript.svg" alt="" width="96" height="96"><span>JavaScript</span></li>
+                        <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/pytorch.svg" alt="" width="96" height="96"><span>PyTorch</span></li>
+                        <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/numpy.svg" alt="" width="96" height="96"><span>NumPy</span></li>
+                        <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/jupyter.svg" alt="" width="96" height="96"><span>Jupyter</span></li>
+                        <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/git.svg" alt="" width="96" height="96"><span>Git</span></li>
+                        <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/github.svg" alt="" width="96" height="96"><span>GitHub</span></li>
+                        <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/anaconda.svg" alt="" width="96" height="96"><span>Anaconda</span></li>
+                        <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/linux.svg" alt="" width="96" height="96"><span>Linux</span></li>
+                    </ul>
+                </div>
+            </section>
 
-    <footer class="site-footer">
-        <div class="page-width footer-inner">
-            <a class="footer-profile" href="#intro">
-                <img src="assets/images/signature.webp" alt="Pawvelle" width="432" height="190" loading="lazy">
-                <p data-i18n="footer.brand.desc">AI Agent Developer</p>
-            </a>
-            <nav aria-label="Footer navigation" data-i18n-aria="aria.footer">
-                <a href="#selected-work" data-i18n="nav.selected">Selected Projects</a>
-                <a href="#timeline" data-i18n="nav.timeline">Timeline</a>
-                <a href="#tech-stack" data-i18n="nav.stack">Tech Stack</a>
-            </nav>
-            <span>© 2026 Pawvelle</span>
-        </div>
-    </footer>
+            <section class="contact-section" id="contact">
+                <h2 data-reveal><span data-letters data-i18n="contact.title">LET’S CONNECT</span></h2>
+                <p data-reveal data-i18n="contact.copy">Turning a few worthwhile ideas into things that can actually run.</p>
+                <div class="contact-actions" data-reveal>
+                    <a class="solid-button" href="https://github.com/Pawvelle" target="_blank" rel="noopener">GitHub <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+                    <a class="outline-button" href="mailto:pawvelle.mew@gmail.com"><span data-i18n="contact.email">Email</span> <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+                </div>
+                <nav class="contact-socials" aria-label="Social profiles" data-i18n-aria="aria.social">
+                    <a href="https://x.com/pawvelle" target="_blank" rel="noopener" aria-label="X" title="X">
+                        <img loading="lazy" src="assets/icons/marks/x.svg" alt="" width="20" height="20">
+                    </a>
+                    <a href="https://www.instagram.com/pawvelle.mew/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">
+                        <img loading="lazy" src="assets/icons/marks/instagram.svg" alt="" width="20" height="20">
+                    </a>
+                    <a href="https://www.youtube.com/channel/UCteuaOQ6GAZcRva0drNDjNw" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube">
+                        <img loading="lazy" src="assets/icons/marks/youtube.svg" alt="" width="20" height="20">
+                    </a>
+                    <a href="https://space.bilibili.com/1768745957" target="_blank" rel="noopener" aria-label="Bilibili" title="Bilibili">
+                        <img loading="lazy" src="assets/icons/marks/bilibili.svg" alt="" width="20" height="20">
+                    </a>
+                    <a href="https://www.xiaohongshu.com/user/profile/61bdd2a60000000010009a47" target="_blank" rel="noopener" aria-label="小红书" title="小红书">
+                        <img loading="lazy" src="assets/icons/marks/xiaohongshu.svg" alt="" width="20" height="20">
+                    </a>
+                </nav>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <div class="page-width footer-inner">
+                <a class="footer-profile" href="#intro">
+                    <img src="assets/images/signature.webp" alt="Pawvelle" width="432" height="190" loading="lazy" data-reveal>
+                    <p data-i18n="footer.brand.desc">AI Agent Developer</p>
+                </a>
+                <nav aria-label="Footer navigation" data-i18n-aria="aria.footer">
+                    <a href="#selected-work" data-i18n="nav.selected">Selected Projects</a>
+                    <a href="#timeline" data-i18n="nav.timeline">Timeline</a>
+                    <a href="#tech-stack" data-i18n="nav.stack">Tech Stack</a>
+                </nav>
+                <span>© 2026 Pawvelle</span>
+            </div>
+        </footer>
+    </div>
 
     <script src="assets/js/main.js"></script>
     <script src="assets/js/motion.js"></script>
+    <script src="assets/js/lettering.js"></script>
 </body>
 </html>

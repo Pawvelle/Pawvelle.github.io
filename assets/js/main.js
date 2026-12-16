@@ -210,6 +210,41 @@ function applyLang(lang) {
 applyTheme(detectTheme());
 applyLang(currentLang);
 
+(function setupOpening() {
+    const splash = document.getElementById("splash");
+    if (!splash.open) return;
+    // Chrome may restore a previous scroll offset behind the modal on reload.
+    // Only align this entrance; leave anchor visits and history navigation alone.
+    function alignOpening() {
+        if (!location.hash && window.scrollY) window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    splash.addEventListener("cancel", alignOpening);
+    splash.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && event.target.matches("form")) {
+            event.preventDefault();
+            event.target.requestSubmit();
+        }
+    });
+    splash.addEventListener("submit", (event) => {
+        alignOpening();
+        // The native dialog form still works without the transition or this listener.
+        if (!splash.getAnimations || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        event.preventDefault();
+        if (splash.classList.contains("leaving")) return;
+        splash.classList.add("leaving");
+        const slide = splash.getAnimations().map((animation) => animation.finished);
+        Promise.allSettled(slide).then(() => splash.close());
+    });
+    splash.addEventListener("close", () => {
+        const intro = document.getElementById("intro");
+        if (!location.hash) intro.focus({ preventScroll: true });
+        if (!splash.classList.contains("leaving")) return;
+        const settling = intro.getAnimations({ subtree: true }).map((animation) => animation.finished);
+        Promise.allSettled(settling).then(() => splash.classList.remove("leaving"));
+    });
+    window.addEventListener("hashchange", () => splash.close(), { once: true });
+})();
+
 themeToggles.forEach((button) => {
     button.addEventListener("click", () => {
         applyTheme(activeTheme() === "dark" ? "light" : "dark", true);
@@ -219,8 +254,8 @@ themeToggles.forEach((button) => {
 langToggles.forEach((button) => {
     button.addEventListener("click", () => {
         // Keep the item being read in place when translations reflow above it.
-        const readingLine = window.innerHeight * .4;
-        const anchor = [...document.querySelectorAll("main section, .timeline-item, footer")]
+        const readingLine = window.innerHeight * .5;
+        const anchor = [...document.querySelectorAll("main section, .project-rail-item, .timeline-item, footer")]
             .filter((item) => item.getBoundingClientRect().top <= readingLine).pop();
         const top = anchor?.getBoundingClientRect().top;
         currentLang = currentLang === "zh" ? "en" : "zh";
@@ -256,6 +291,15 @@ if (systemThemeQuery.addEventListener) {
         nav.toggleAttribute("inert", compact.matches && !open);
     }
 
+    function placeIndicator() {
+        if (compact.matches) return;
+        const link = links[active];
+        const width = link?.offsetWidth || 0;
+        const x = link?.offsetLeft || 0;
+        nav.style.setProperty("--section-width", width);
+        nav.style.setProperty("--section-x", x + "px");
+    }
+
     function update() {
         frame = null;
         const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
@@ -270,6 +314,7 @@ if (systemThemeQuery.addEventListener) {
         links[active]?.removeAttribute("aria-current");
         links[current]?.setAttribute("aria-current", "location");
         active = current;
+        placeIndicator();
     }
 
     function schedule() {
@@ -294,7 +339,11 @@ if (systemThemeQuery.addEventListener) {
     document.addEventListener("focusin", (event) => {
         if (isOpen() && !siteHeader.contains(event.target)) setMenu(false);
     });
-    compact.addEventListener("change", () => setMenu(false));
+    compact.addEventListener("change", () => {
+        setMenu(false);
+        placeIndicator();
+    });
+    if ("ResizeObserver" in window) new ResizeObserver(placeIndicator).observe(nav);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     window.addEventListener("pawvelle:language", schedule);

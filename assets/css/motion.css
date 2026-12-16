@@ -9,10 +9,14 @@
     --settle: cubic-bezier(.2, .75, .22, 1);
     --glide: cubic-bezier(.22, 1, .36, 1);
     --exchange: cubic-bezier(.65, 0, .25, 1);
+    --sheet-duration: 1000ms;
+    --sheet-ease: cubic-bezier(.76, 0, .24, 1);
+    --signature-duration: 1100ms;
+    --signature-detail: 600ms;
     --lift: 16px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
     :root {
         --component: 380ms;
         --section: 580ms;
@@ -43,6 +47,20 @@
 @media (max-width: 800px) {
     .has-menu .primary-nav a::after { display: none; }
 }
+@media (min-width: 801px) {
+    .primary-nav::before {
+        position: absolute;
+        content: "";
+        left: 0;
+        bottom: 6px;
+        width: 1px;
+        height: 1px;
+        background: var(--ink);
+        transform-origin: left;
+        transform: translateX(var(--section-x, 0px)) scaleX(var(--section-width, 0));
+    }
+    .has-menu .primary-nav a[aria-current]::after { display: none; }
+}
 
 @media (hover: hover) and (pointer: fine) {
     .primary-nav a:hover::after, .footer-inner nav a:hover::after { transform: scaleX(1); transform-origin: left; }
@@ -57,23 +75,40 @@
     .site-header, .solid-button, .outline-button, .utility-button, .contact-socials a, .project-link {
         transition: background-color var(--micro), color var(--micro), border-color var(--micro), transform var(--micro) var(--settle);
     }
-    .primary-nav a::after, .footer-inner nav a::after, .menu-toggle span,
+    .primary-nav::before, .primary-nav a::after, .footer-inner nav a::after, .menu-toggle span,
     .arrow, .contact-socials img, .theme-icon {
         transition: transform var(--component) var(--glide);
     }
     .solid-button:active, .outline-button:active, .utility-button:active { transform: scale(.97); }
 
-    /* Start with the wordmark. The mask belongs to the h1, not the page. */
-    .intro-name span { animation: unmask var(--cinematic) var(--glide) backwards; }
-    .intro-role { animation: rise var(--section) var(--settle) calc(2 * var(--beat)) backwards; }
-    .intro-description { animation: rise var(--section) var(--settle) calc(3 * var(--beat)) backwards; }
-    .intro-actions { animation: rise var(--section) var(--settle) calc(4 * var(--beat)) backwards; }
+    /* Preserve the original signature timing, followed by one shared page turn. */
+    .splash[open] { will-change: transform; }
+    .signature-wordmark { animation: signature-in var(--signature-duration) var(--glide) 100ms both; }
+    .splash-role, .splash-enter {
+        --lift: 12px;
+        transform: translateY(0);
+        animation: rise var(--signature-detail) var(--glide) 760ms both;
+    }
+    .splash-enter { animation-delay: 930ms; }
+    .splash.loading .splash-content > * { animation-play-state: paused; }
+    .splash[open].leaving { animation: leave-sheet var(--sheet-duration) var(--sheet-ease) both; }
+    .splash[open].leaving ~ .site-shell { animation: enter-sheet var(--sheet-duration) var(--sheet-ease) both; }
+    .splash.leaving ~ .site-shell .orbit-field { animation: expand var(--signature-duration) var(--glide) 490ms backwards; }
+    .splash.leaving ~ .site-shell .intro-role,
+    .splash.leaving ~ .site-shell .intro-description,
+    .splash.leaving ~ .site-shell .intro-actions {
+        animation: rise var(--section) var(--glide) calc(460ms + var(--order) * var(--beat)) backwards;
+    }
+    .intro-role { --order: 1; }
+    .intro-description { --order: 2; }
+    .intro-actions { --order: 3; }
 
-    .project-feature-media { clip-path: inset(0 0 var(--crop, 0%) round max(12px, 3%) / max(12px, 6%)); }
+    .project-feature-media { clip-path: inset(0 var(--crop, 0%) round max(12px, 3%) / max(12px, 6%)); }
     .project-feature-media img { transform: scale(var(--zoom, 1)); }
     .project-feature-card:focus-visible .project-feature-media { clip-path: none; }
     .project-rail-media img, .project-feature-media img { transition: scale var(--section) var(--glide); }
     .timeline-list::after { transform: scaleY(var(--read, 1)); }
+    .timeline-list .reading-point { transform: translateY(var(--cursor)); opacity: var(--point, 0); }
     .timeline-item::before { transition: transform var(--component) var(--settle), background-color var(--micro); }
     .timeline-item.ahead::before { background: var(--line); transform: scale(.66); }
     .tech-logo { transition: transform var(--component) cubic-bezier(.2, .78, .24, 1.16); }
@@ -87,6 +122,7 @@
     .project-rail-item.arrived { animation: cut var(--section) var(--glide) calc(var(--i) * var(--beat)) backwards; }
     .timeline-item.arrived .timeline-card { animation: draw-in var(--component) var(--settle) backwards; }
     .technology-grid li.arrived { animation: tool-in var(--component) var(--settle) calc(var(--i) * var(--step)) backwards; }
+    .footer-profile img.arrived { animation: signature-in var(--cinematic) var(--glide) backwards; }
     .project-rail-item:focus-within, .contact-actions:focus-within, .intro-actions:focus-within { animation: none; }
     .language-change { animation: typeset var(--component) var(--glide); }
     .theme-icon { animation: turn var(--component) var(--settle); }
@@ -96,9 +132,18 @@
     .intro-actions a:hover .arrow { transform: translateY(3px); }
     .contact-actions a:hover .arrow, .project-rail-card:hover .arrow { transform: translate(2px, -2px); }
     .project-feature-card:hover .project-link .arrow { animation: exchange var(--component) var(--exchange); }
+    .project-feature-card:is(:hover, :focus-visible) .orbit-ring { animation: trace var(--cinematic) var(--glide); }
     .project-feature-card:hover img, a.project-rail-card:hover img { scale: 1.022; }
     .contact-socials a:hover img { transform: translateY(-2px); }
-    .technology-grid li:hover .tech-logo { transform: translateY(-6px) scale(1.055); }
+    .technology-grid li:hover .tech-logo { transform: translateY(-3px) scale(1.075); }
+    .technology-grid li:hover::after {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--ink);
+        animation: orbit var(--cinematic) var(--glide) both;
+    }
 }
 
 @media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
@@ -114,7 +159,23 @@
     .project-rail-item.arrived { animation-delay: 0s; }
 }
 
-@keyframes unmask { from { transform: translateY(100%); } }
+@keyframes signature-in {
+    from { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateY(12px) scale(.985); }
+    to { opacity: 1; clip-path: inset(0); transform: translateY(0) scale(1); }
+}
+@keyframes leave-sheet { to { transform: translateY(-100%); } }
+@keyframes enter-sheet { from { transform: translateY(100dvh); } }
+@keyframes expand { from { opacity: 0; transform: scale(.84); } }
+@keyframes trace {
+    from { opacity: .9; stroke-dasharray: 1; stroke-dashoffset: 1; }
+    65% { opacity: .65; stroke-dasharray: 1; stroke-dashoffset: 0; }
+    to { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: -.4; }
+}
+@keyframes orbit {
+    from { transform: rotate(-230deg) translateX(calc(var(--disc) / 2)); opacity: 0; }
+    20%, 75% { opacity: 1; }
+    to { transform: rotate(-30deg) translateX(calc(var(--disc) / 2)); opacity: 0; }
+}
 @keyframes rise { from { opacity: 0; transform: translateY(var(--lift)); } }
 @keyframes cut {
     from { clip-path: inset(0 0 100%); transform: translateY(var(--lift)); }
@@ -127,4 +188,39 @@
 @keyframes exchange {
     48% { opacity: 0; transform: translate(75%, -75%); }
     49% { opacity: 0; transform: translate(-75%, 75%); }
+}
+
+/* A temporary, non-semantic ink layer. The original word still sets the line. */
+[data-letters] { display: inline-block; position: relative; vertical-align: top; white-space: nowrap; }
+[data-letters].is-playing { color: transparent; }
+.glyph {
+    position: absolute;
+    top: 0;
+    pointer-events: none;
+    user-select: none;
+    color: var(--ink);
+    --accent: #5672a0;
+    color: color-mix(in srgb, var(--accent) var(--pressure, 0%), var(--ink));
+    transform-origin: center 70%;
+}
+.glyph::before { content: attr(data-glyph); }
+.glyph:nth-child(3n + 2) { --accent: #bc5275; }
+.glyph:nth-child(3n) { --accent: #ba7b30; }
+:root[data-theme="dark"] .glyph { --accent: #acbfff; }
+:root[data-theme="dark"] .glyph:nth-child(3n + 2) { --accent: #ffadca; }
+:root[data-theme="dark"] .glyph:nth-child(3n) { --accent: #efc185; }
+@media (prefers-reduced-motion: no-preference) {
+    .glyph { transition: transform 270ms cubic-bezier(.18, .81, .29, 1.38), color var(--micro) var(--settle); }
+    .is-setting .glyph {
+        animation: set-letter var(--component) var(--glide) calc(430ms + var(--i) * var(--step)) backwards;
+    }
+}
+@keyframes set-letter {
+    from { opacity: 0; transform: translateY(.2em) rotate(3deg); }
+    65% { opacity: 1; transform: translateY(-.025em); }
+}
+
+@media (forced-colors: active) {
+    .orbit-field, .glyph { display: none; }
+    [data-letters].is-playing { color: CanvasText; }
 }
