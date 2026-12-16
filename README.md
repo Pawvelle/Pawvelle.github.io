@@ -37,9 +37,10 @@ the same files work on GitHub Pages. The [archive](./legacy/) is independent.
 
 [Tokens and presets](./assets/css/motion.css) use two scales. The compact
 values apply through 680 px. The timeline changes layout at 800 px.
-The header and footer use a [small-size trace](./assets/images/signature-compact.svg)
-of the handwritten signature, with heavier strokes and a 3.5° tilt correction.
-The signed photo keeps the [original ink](./assets/images/signature.webp).
+The header, signed photo and footer share [one vector signature](./assets/images/signature.svg)
+traced from the [original handwriting](./assets/images/pawvelle-signature.png).
+Its outlines preserve pen pressure at each size. The print keeps its original
+caption space and writing angle; the two links return to that angle on hover.
 The four chapter links are centred. Below 760 px they move into a
 menu. Contact and the language switch stay directly accessible. At the bottom,
 a six-link footer menu takes over, including a return link. The header comes
@@ -158,7 +159,8 @@ Check the rotated elements during their entrance as well as after settling.
    800/801, 1024 and 1440 px. Repeat after a language change.
 5. Follow [Contact](http://127.0.0.1:4175/#contact). Check the email, GitHub
    and five social links. Pull out a lower tile, let the pile settle, then
-   use the footer menu to return to Selected Projects. Check both signature links.
+   use the footer menu to return to Selected Projects. Compare all three
+   signatures at phone and desktop widths and check both links return to the top.
 6. Test the OS dark preference (same colors), reduced motion (also switch it
    on mid-bounce) and disabled scripts. Check there is no horizontal overflow.
 

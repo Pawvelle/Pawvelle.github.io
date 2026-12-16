@@ -462,5 +462,5 @@
     .project-gallery:not(.dragging) .project-rail-card:hover { translate: 0 -10px; }
     .project-rail-card:hover .project-rail-media--minecompanion img { transform: scale(1.065); }
     /* Return to the original writing angle, keeping the start of the pen stroke anchored. */
-    :is(.header-brand, .footer-signature):hover .brand-signature { rotate: -3.5deg; }
+    :is(.header-brand, .footer-signature):hover .brand-signature { rotate: var(--signature-slant); }
 }
