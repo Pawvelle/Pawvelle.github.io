@@ -18,9 +18,9 @@ the same files work on GitHub Pages. The [archive](./legacy/) is independent.
 
 - [HTML](./index.html) contains real links, dimensions for all images and the
   English fallback. Edit both dictionaries in [main.js](./assets/js/main.js)
-  when changing copy. That script also manages display preferences, navigation
+  when changing copy. That script also manages language preferences, navigation
   and the reading position when the language changes.
-- [Layout and themes](./assets/css/homepage.css) are independent of animation.
+- [Layout and chapter colors](./assets/css/homepage.css) are independent of animation.
   The original [profile image](./assets/images/avatar.webp) is served locally;
   refresh it manually if the GitHub avatar changes. The signature appears on
   the entrance and in the footer; the avatar is the navigation home link.
@@ -56,9 +56,13 @@ a short step 44 / 28 ms, and chapter letters are staggered by 31 / 23 ms.
   Syne or Noto Sans SC. Temporary, screen-reader-hidden ink follows those
   ranges. The original text stays selectable and sets the line length. Project
   letters rise through a mask, the stack stretches and the closing line comes
-  together from its centre. Move or touch to lift individual letters.
+  together from its centre. A press opens space on the active line; a second
+  row has a lower lift limit so it cannot hit the first. The flower, marker
+  strokes and sparkles are inline SVGs, not part of the font or a bitmap.
 - **Scroll.** [Motion](./assets/js/motion.js) samples real bounds in a single
-  scheduled frame. The hero recedes under the pink sheet. Its cover opens from
+  scheduled frame. The hero shrinks towards its lower edge while the yellow
+  underline retracts and the project title opens from its top-left corner.
+  These transforms only shrink their boxes. The project cover opens from
   a 16% inset while the project sentence inks in at reading height. Record,
   print and monitor artwork tilt inside the three existing project covers.
   Timeline progress follows a line 55% down the viewport; the desktop dial
@@ -71,10 +75,20 @@ a short step 44 / 28 ms, and chapter letters are staggered by 31 / 23 ms.
   targets and native hash links remain available without the motion scripts.
 
 The section palettes live on `data-plane` in [the layout](./assets/css/homepage.css).
-The header picks up the surface under its bottom edge. Keep the paper intro
-and reading area neutral. Petal is sampled from the featured project, ink
-separates the other work and closes the page, and iris frames the tool marks.
-Dark mode uses darker variants of the same surfaces.
+The header picks up the surface under its bottom edge. The page has one
+palette, independent of operating system preferences: paper → lilac (feature)
+→ peach (project posters) → mint (timeline) → butter (tools) → rose (contact)
+→ paper. Keep the featured artwork in its original 2:1 ratio. The signature
+dialog retains the original neutral background.
+
+### Layout invariants
+
+Keep the project title, artwork and metadata in normal flow. The space below
+the title is a grid gap, not a guessed offset. The English heading wraps at the
+space; the Chinese version stays on one line. The date moves below the project
+name on small screens. The technology title gets a real row between the two
+groups of five; at 680 px and below it precedes the two-column list. Check the
+rotated labels during the entrance, not just after the animation settles.
 
 ### Quick verification
 
@@ -83,8 +97,11 @@ Dark mode uses darker variants of the same surfaces.
    Check that the play label changes too. Scroll away and return.
 3. Follow each navigation link, then scroll through the projects and timeline
    slowly in both directions. Verify the dates, image edges and header color.
-4. Repeat in a narrow touch viewport, in dark mode, with reduced motion and
-   with scripts disabled. Check there is no horizontal overflow.
+4. Hold a letter on each row of Selected Projects, then on Tech Stack. Check
+   the separation from the cover, date, arrow and tool labels at 320, 390,
+   680/681, 800/801, 1024 and 1440 px. Repeat after a language change.
+5. Test the OS dark preference (same colors), reduced motion and disabled
+   scripts. Check there is no horizontal overflow.
 
 ### Local assets
 

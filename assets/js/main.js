@@ -2,9 +2,8 @@ const I18N = {
     en: {
         "meta.desc": "Pawvelle — a personal archive of code, projects, and technical exploration.",
         "access.skip": "Skip to content",
-        "aria.intro": "Go to intro",
+        "aria.intro": "Pawvelle · Go to intro",
         "aria.primary": "Primary navigation",
-        "aria.display": "Display controls",
         "aria.social": "Social profiles",
         "aria.menu": "Menu",
         "motion.pause": "Pause background motion",
@@ -16,7 +15,8 @@ const I18N = {
         "nav.work": "Projects",
         "nav.contact": "Contact",
         "intro.study": "CST Undergraduate",
-        "intro.role": "LLM & AI Agent Developer",
+        "intro.field": "LLM &",
+        "intro.role": "AI Agent Developer",
         "intro.copy": "Building AI agents, exploring LLMs, and turning ideas into useful systems.",
         "intro.link.work": "View Projects",
         "intro.link.contact": "Get in Touch",
@@ -51,16 +51,13 @@ const I18N = {
         "contact.copy": "Turning a few worthwhile ideas into things that can actually run.",
         "contact.email": "Email",
         "footer.brand.desc": "AI Agent Developer",
-        "theme.to.dark": "Switch to dark mode",
-        "theme.to.light": "Switch to light mode",
         "language.switch": "Switch language"
     },
     zh: {
         "meta.desc": "Pawvelle — 一个关于代码、项目与技术探索的个人档案。",
         "access.skip": "跳到主要内容",
-        "aria.intro": "返回简介",
+        "aria.intro": "Pawvelle · 返回简介",
         "aria.primary": "主导航",
-        "aria.display": "显示设置",
         "aria.social": "社交平台",
         "aria.menu": "菜单",
         "motion.pause": "暂停背景动画",
@@ -72,7 +69,8 @@ const I18N = {
         "nav.work": "项目",
         "nav.contact": "联系",
         "intro.study": "计算机科学与技术本科生",
-        "intro.role": "大语言模型与 AI 智能体开发者",
+        "intro.field": "大语言模型与",
+        "intro.role": "AI 智能体开发者",
         "intro.copy": "构建 AI 智能体，探索大语言模型，\n并将想法转化为实用系统",
         "intro.link.work": "查看项目",
         "intro.link.contact": "与我联系",
@@ -107,18 +105,11 @@ const I18N = {
         "contact.copy": "正在把一些值得继续做下去的想法，\n慢慢变成真正可运行的东西。",
         "contact.email": "邮箱",
         "footer.brand.desc": "AI Agent Developer",
-        "theme.to.dark": "切换到深色模式",
-        "theme.to.light": "切换到浅色模式",
         "language.switch": "切换语言"
     }
 };
 
 const LANG_STORAGE_KEY = "pawvelle-lang";
-const THEME_STORAGE_KEY = "pawvelle-theme";
-const systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
-const themeColorMeta = document.querySelector("[data-theme-color]");
-const darkCover = document.querySelector(".project-feature-media source");
-const themeToggles = document.querySelectorAll("[data-theme-toggle]");
 const langToggles = document.querySelectorAll("[data-lang-toggle]");
 const siteHeader = document.querySelector(".site-header");
 
@@ -136,19 +127,6 @@ function writeStorage(key, value) {
     } catch (error) {}
 }
 
-function storedTheme() {
-    const saved = readStorage(THEME_STORAGE_KEY);
-    return saved === "dark" || saved === "light" ? saved : null;
-}
-
-function detectTheme() {
-    return storedTheme() || (systemThemeQuery.matches ? "dark" : "light");
-}
-
-function activeTheme() {
-    return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-}
-
 function detectLang() {
     const saved = readStorage(LANG_STORAGE_KEY);
     if (saved === "en" || saved === "zh") return saved;
@@ -159,32 +137,10 @@ let currentLang = detectLang();
 
 function updateControlLabels() {
     const dict = I18N[currentLang] || I18N.en;
-    const nextTheme = activeTheme() === "dark" ? "light" : "dark";
-    const themeLabel = dict[nextTheme === "dark" ? "theme.to.dark" : "theme.to.light"];
-
-    themeToggles.forEach((button) => {
-        button.setAttribute("aria-label", themeLabel);
-        button.setAttribute("title", themeLabel);
-    });
-
     langToggles.forEach((button) => {
         button.setAttribute("aria-label", button.textContent.trim() + " · " + dict["language.switch"]);
         button.setAttribute("title", dict["language.switch"]);
     });
-}
-
-function applyTheme(theme, shouldSave = false) {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.style.colorScheme = theme;
-    // Let <picture> select one resource on load; a manual theme can override the OS.
-    if (darkCover) darkCover.media = theme === "dark" ? "all" : "not all";
-
-    if (themeColorMeta) {
-        themeColorMeta.setAttribute("content", theme === "dark" ? "#0A0A0A" : "#FFFFFF");
-    }
-
-    if (shouldSave) writeStorage(THEME_STORAGE_KEY, theme);
-    updateControlLabels();
 }
 
 function applyLang(lang) {
@@ -211,7 +167,6 @@ function applyLang(lang) {
     updateControlLabels();
 }
 
-applyTheme(detectTheme());
 applyLang(currentLang);
 
 (function setupOpening() {
@@ -249,12 +204,6 @@ applyLang(currentLang);
     window.addEventListener("hashchange", () => splash.close(), { once: true });
 })();
 
-themeToggles.forEach((button) => {
-    button.addEventListener("click", () => {
-        applyTheme(activeTheme() === "dark" ? "light" : "dark", true);
-    });
-});
-
 langToggles.forEach((button) => {
     button.addEventListener("click", () => {
         // Keep the item being read in place when translations reflow above it.
@@ -271,16 +220,6 @@ langToggles.forEach((button) => {
         window.dispatchEvent(new Event("pawvelle:language"));
     });
 });
-
-function syncSystemTheme() {
-    if (!storedTheme()) applyTheme(detectTheme());
-}
-
-if (systemThemeQuery.addEventListener) {
-    systemThemeQuery.addEventListener("change", syncSystemTheme);
-} else {
-    systemThemeQuery.addListener(syncSystemTheme);
-}
 
 (function setupNavigation() {
     const menu = document.querySelector(".menu-toggle");

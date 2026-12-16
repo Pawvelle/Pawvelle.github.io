@@ -5,36 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pawvelle</title>
     <meta name="description" content="Pawvelle — a personal archive of code, projects, and technical exploration." data-i18n-meta="desc">
-    <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#FFFFFF" data-theme-color>
+    <meta name="color-scheme" content="only light">
+    <meta name="theme-color" content="#fcfaf3">
     <link rel="icon" href="assets/icons/favicon.svg?v=20260803-orbit-mono" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=20260803-orbit-mono">
     <link rel="manifest" href="site.webmanifest">
-    <script>
-        (function () {
-            const root = document.documentElement;
-            const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-            let savedTheme = null;
-
-            try {
-                savedTheme = localStorage.getItem("pawvelle-theme");
-            } catch (error) {
-                savedTheme = null;
-            }
-
-            const theme = savedTheme === "dark" || savedTheme === "light"
-                ? savedTheme
-                : systemDark ? "dark" : "light";
-
-            root.dataset.theme = theme;
-            root.style.colorScheme = theme;
-
-            const themeColor = document.querySelector("[data-theme-color]");
-            if (themeColor) {
-                themeColor.setAttribute("content", theme === "dark" ? "#0A0A0A" : "#FFFFFF");
-            }
-        })();
-    </script>
     <link rel="preload" href="assets/images/pawvelle-signature.png" as="image" fetchpriority="high">
     <link rel="preload" href="assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/css/homepage.css">
@@ -70,8 +45,9 @@
 
         <header class="site-header" id="top">
             <div class="page-width header-inner">
-                <a class="header-brand" href="#intro" aria-label="Go to intro" data-i18n-aria="aria.intro">
+                <a class="header-brand" href="#intro" aria-label="Pawvelle · Go to intro" data-i18n-aria="aria.intro">
                     <img src="assets/images/avatar.webp" alt="" width="40" height="40">
+                    <span>Pawvelle</span>
                 </a>
 
                 <button class="utility-button menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu" data-i18n-aria="aria.menu">
@@ -84,12 +60,9 @@
                     <a href="#contact" data-i18n="nav.contact">Contact</a>
                 </nav>
 
-                <div class="header-tools" role="group" aria-label="Display controls" data-i18n-aria="aria.display">
-                    <button class="utility-button theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">
-                        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.2A8.2 8.2 0 0 1 8.8 4 8.2 8.2 0 1 0 20 15.2Z"/></svg>
-                        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M6.35 17.65l-1.42 1.42M19.07 4.93l-1.42 1.42"/></svg>
-                    </button>
+                <div class="header-tools">
                     <button class="utility-button lang-toggle" type="button" data-lang-toggle aria-label="中文 · Switch language" title="Switch language">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 9h18M3 15h18"/></svg>
                         <span data-lang-label>中文</span>
                     </button>
                 </div>
@@ -100,10 +73,29 @@
             <section class="intro-section" id="intro" tabindex="-1" aria-labelledby="name">
                 <canvas class="orbit-field" aria-hidden="true"></canvas>
                 <div class="intro-copy">
-                    <h1 class="intro-name" id="name"><span data-letters>Pawvelle</span></h1>
+                    <h1 class="intro-name" id="name">
+                        <span data-letters>Pawvelle</span>
+                        <svg class="rays" viewBox="0 0 100 68" aria-hidden="true">
+                            <path pathLength="1" d="M26 58 6 40M49 40 40 9M79 42 92 16"/>
+                        </svg>
+                        <svg class="bloom" viewBox="-52 -52 104 104" aria-hidden="true">
+                            <g id="floret">
+                                <path fill="currentColor" stroke="none" d="M0-32C13-66 38-44 25-22C57-38 60-3 33 2C65 14 44 40 22 25C30 54-2 60-3 33C-14 62-42 44-26 21C-55 32-60 0-32-3C-65-15-42-43-21-25C-32-53-3-58 0-32Z"/>
+                                <g fill="none" stroke="#17151b" stroke-width="4">
+                                    <path stroke-width="7" d="M-11-9v7"/>
+                                    <path class="wink" stroke-width="7" d="M10-9v7"/>
+                                    <path d="M-16 7Q0 25 16 7"/>
+                                </g>
+                            </g>
+                        </svg>
+                        <svg class="flourish" viewBox="0 0 320 52" aria-hidden="true">
+                            <path pathLength="1" d="M7 33Q134-7 312 16"/>
+                            <path pathLength="1" d="M57 46Q151 15 274 32"/>
+                        </svg>
+                    </h1>
                     <p class="intro-role">
                         <span data-i18n="intro.study">CST Undergraduate</span>
-                        <span data-i18n="intro.role">LLM &amp; AI Agent Developer</span>
+                        <span><span data-i18n="intro.field">LLM &amp;</span> <strong data-i18n="intro.role">AI Agent Developer</strong></span>
                     </p>
                     <p class="intro-description" data-i18n="intro.copy">Building AI agents, exploring LLMs, and turning ideas into useful systems.</p>
                     <div class="intro-actions">
@@ -117,15 +109,20 @@
             </section>
 
             <section class="projects-section" id="selected-work">
-                <div class="feature-stage" data-plane="petal">
+                <div class="feature-stage" data-plane="lilac">
                     <div class="page-width">
-                        <h2 class="section-title" data-reveal><span data-letters data-i18n="selected.title">Selected Projects</span></h2>
+                        <h2 class="section-title" data-reveal>
+                            <span data-letters data-i18n="selected.title">Selected Projects</span>
+                            <svg class="sparkles" viewBox="0 0 144 130" aria-hidden="true" stroke="none">
+                                <path fill="#fffbe6" d="M55 0C56 34 68 46 102 54C64 55 53 65 47 102C43 67 34 57 0 49C36 45 47 34 55 0Z"/>
+                                <path fill="#ff884d" d="M111 64Q112 91 144 99Q114 99 108 130Q106 101 76 95Q104 94 111 64Z"/>
+                            </svg>
+                        </h2>
                         <article class="project-feature">
                             <a class="project-feature-card" href="https://github.com/Pawvelle/MineCompanion" target="_blank" rel="noopener">
-                                <picture class="project-feature-media">
-                                    <source media="(prefers-color-scheme: dark)" srcset="assets/images/projects/minecompanion-dark.webp">
+                                <div class="project-feature-media">
                                     <img class="project-cover" src="assets/images/projects/minecompanion-light.webp" alt="" width="1920" height="960" loading="lazy" fetchpriority="low">
-                                </picture>
+                                </div>
                                 <div class="project-feature-body" data-reveal>
                                     <h3 data-i18n="selected.1.title">MineCompanion</h3>
                                     <time class="project-meta" datetime="2026-12">2026.12</time>
@@ -139,7 +136,7 @@
                         </article>
                     </div>
                 </div>
-                <div class="project-gallery" data-plane="ink">
+                <div class="project-gallery" data-plane="peach">
                     <div class="project-rail-track page-width">
                         <article class="project-rail-item" data-reveal>
                             <div class="project-rail-card">
@@ -187,7 +184,7 @@
                 </div>
             </section>
 
-            <section class="timeline-section" id="timeline">
+            <section class="timeline-section" id="timeline" data-plane="mint">
                 <div class="page-width">
                     <div class="timeline-index">
                         <h2 class="section-title" data-reveal><span data-letters data-i18n="timeline.title">Timeline</span></h2>
@@ -257,10 +254,10 @@
                 </div>
             </section>
 
-            <section class="tech-section" id="tech-stack" data-plane="iris">
+            <section class="tech-section" id="tech-stack" data-plane="butter">
                 <div class="page-width">
                     <h2 class="section-title" data-reveal><span data-letters data-i18n="stack.title">Tech Stack</span></h2>
-                    <ul class="technology-grid">
+                    <ul class="technology-grid" role="list">
                         <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/python.svg" alt="" width="96" height="96"><span>Python</span></li>
                         <li data-reveal><img class="tech-logo tech-logo--monochrome" loading="lazy" src="assets/icons/marks/java.svg" alt="" width="96" height="96"><span>Java</span></li>
                         <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/javascript.svg" alt="" width="96" height="96"><span>JavaScript</span></li>
@@ -275,8 +272,11 @@
                 </div>
             </section>
 
-            <section class="contact-section" id="contact" data-plane="ink">
-                <h2 data-reveal><span data-letters data-i18n="contact.title">LET’S CONNECT</span></h2>
+            <section class="contact-section" id="contact" data-plane="rose">
+                <h2 data-reveal>
+                    <svg class="bloom" viewBox="-52 -52 104 104" aria-hidden="true"><use href="#floret"/></svg>
+                    <span data-letters data-i18n="contact.title">LET’S CONNECT</span>
+                </h2>
                 <p data-reveal data-i18n="contact.copy">Turning a few worthwhile ideas into things that can actually run.</p>
                 <div class="contact-actions" data-reveal>
                     <a class="solid-button" href="https://github.com/Pawvelle" target="_blank" rel="noopener">GitHub <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
@@ -302,7 +302,7 @@
             </section>
         </main>
 
-        <footer class="site-footer" data-plane="ink">
+        <footer class="site-footer" data-plane="paper">
             <div class="page-width footer-inner">
                 <a class="footer-profile" href="#intro">
                     <img src="assets/images/signature.webp" alt="Pawvelle" width="432" height="190" loading="lazy" data-reveal>

@@ -19,12 +19,10 @@
     const ease = n => n * n * (3 - 2 * n);
     const staticMode = () => reduced.matches || contrast.matches;
 
-    // A small lookup table makes the blue → violet → rose → apricot wash
+    // A small lookup table makes the jade → blue → violet → rose → apricot wash
     // continuous without allocating color strings for each stroke on every frame.
     function mixInk() {
-        const stops = document.documentElement.dataset.theme === "dark"
-            ? [[97, 172, 255], [117, 143, 255], [192, 135, 255], [255, 113, 158], [255, 191, 100]]
-            : [[44, 113, 255], [82, 98, 252], [164, 86, 191], [255, 73, 73], [255, 169, 24]];
+        const stops = [[40, 152, 123], [76, 131, 255], [161, 107, 239], [253, 89, 83], [248, 157, 2]];
         palette = Array.from({ length: 65 }, (_, i) => {
             const index = Math.min(3, i >> 4);
             const t = i / 16 - index;
@@ -104,11 +102,11 @@
             const power = (.075 + .85 * swell + .14 * fold + .50 * wake) * point.depth;
             const weight = clamp(power * (.34 + .66 * clearance));
             if (weight < .08) continue;
-            const len = size * (weight * weight * 1.76 + .11);
+            const len = size * (weight * weight * 3.14 + .18);
             const ax = (u - v * bend) * len, ay = (v + u * bend) * len;
             ctx.globalAlpha = Math.min(1, weight * 1.64);
             ctx.strokeStyle = palette[Math.round(32 + 32 * pigment)];
-            ctx.lineWidth = size * (.16 + 2.54 * weight);
+            ctx.lineWidth = size * (.28 + 1.9 * weight);
             ctx.beginPath();
             ctx.moveTo(x - ax, y - ay);
             ctx.lineTo(x + ax, y + ay);
@@ -185,7 +183,6 @@
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", sync);
     contrast.addEventListener("change", sync);
-    new MutationObserver(() => { mixInk(); invalidate(); }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
     if ("IntersectionObserver" in window) {
         new IntersectionObserver(([entry]) => {
             visible = entry.isIntersecting;

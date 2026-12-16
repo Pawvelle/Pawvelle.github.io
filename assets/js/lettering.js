@@ -4,7 +4,7 @@
     const reduced = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
     function setup(word) {
         const gather = !!word.closest(".contact-section");
-        let glyphs = [], frame, release, point, em, bounds;
+        let glyphs = [], frame, release, point, size, line, stacked;
 
         function reset() {
             cancelAnimationFrame(frame);
@@ -19,12 +19,13 @@
             const text = word.firstChild;
             if (!text?.length || text.nodeType !== Node.TEXT_NODE || word.getClientRects().length !== 1) return;
             const range = document.createRange();
-            bounds = word.getBoundingClientRect();
+            const bounds = word.getBoundingClientRect();
             // The cover shrinks as it recedes. Position the ink in local units.
             const style = getComputedStyle(word);
             const scale = bounds.width / parseFloat(style.width);
-            em = parseFloat(style.fontSize) * scale;
-            const line = parseFloat(style.lineHeight);
+            size = parseFloat(style.fontSize);
+            line = parseFloat(style.lineHeight);
+            stacked = bounds.height > line * scale * 1.5;
             const count = [...text.data.trim().replace(/\s/g, "")].length;
             let offset = 0;
             for (const character of text.data) {
@@ -39,11 +40,12 @@
                 ink.dataset.glyph = character;
                 // Contact closes from the centre out; other titles read left to right.
                 const order = gather ? Math.abs(2 * glyphs.length - count + 1) : glyphs.length;
-                const row = Math.round((rect.top - bounds.top) / line);
+                const row = Math.round((rect.top - bounds.top) / (line * scale));
                 ink.style.setProperty("--i", order);
                 ink.style.top = (row * line) + "px";
-                ink.style.left = (rect.left - bounds.left) / scale + "px";
-                glyphs.push({ ink, x: rect.left + rect.width / 2, y: (row + .5) * line });
+                const left = (rect.left - bounds.left) / scale;
+                ink.style.left = left + "px";
+                glyphs.push({ ink, row, x: left + rect.width / (2 * scale) });
             }
             word.append(...glyphs.map(({ ink }) => ink));
             word.classList.add("is-playing");
@@ -51,16 +53,24 @@
 
         function respond() {
             frame = null;
-            const py = point.clientY - word.getBoundingClientRect().top;
-            const lift = point.buttons ? .31 : .19;
-            for (const { ink, x, y: center } of glyphs) {
-                const dx = (point.clientX - x) / em;
-                const dy = (py - center) / em;
-                const pressure = Math.exp(-9 * dx * dx - 2.75 * dy * dy);
-                const space = -dx * .28 * Math.exp(-2 * dx * dx - 3 * dy * dy);
-                const y = pressure * (dy * .19 - lift);
-                const angle = pressure * (dx * 42 - 7);
-                ink.style.transform = 'translate(' + space + 'em, ' + y + 'em) rotate(' + angle + 'deg) scale(' + (1 + pressure * .22) + ')';
+            const bounds = word.getBoundingClientRect();
+            const scale = bounds.width / parseFloat(getComputedStyle(word).width);
+            const px = (point.clientX - bounds.left) / scale;
+            const py = (point.clientY - bounds.top) / scale;
+            const activeRow = Math.floor(py / line);
+            // Give the whole line some room on either side of the lifted ink.
+            // A local push alone would just squeeze the next pair of letters.
+            const close = stacked && activeRow > 0;
+            const lift = close ? .05 : point.buttons ? .21 : .135;
+            const expansion = close ? .055 : .15;
+            for (const { ink, x, row } of glyphs) {
+                const dx = (px - x) / size;
+                const dy = (py - (row + .5) * line) / size;
+                const pressure = row === activeRow ? Math.exp(-10 * dx * dx - 3 * dy * dy) : 0;
+                const space = row === activeRow ? -Math.tanh(4 * dx) * (close ? .045 : .105) : 0;
+                const y = pressure * (dy * (close ? .035 : .15) - lift);
+                const angle = pressure * (dx * 42 - 7) * (close ? .48 : 1);
+                ink.style.transform = 'translate(' + space + 'em, ' + y + 'em) rotate(' + angle + 'deg) scale(' + (1 + pressure * expansion) + ')';
                 ink.style.setProperty("--pressure", (pressure * 100) + "%");
             }
         }

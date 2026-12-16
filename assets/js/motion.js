@@ -4,10 +4,11 @@
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const compact = matchMedia("(max-width: 680px)");
     const intro = document.querySelector(".intro-section");
+    const feature = document.querySelector(".feature-stage");
     const cover = document.querySelector(".project-feature-media");
     const statement = document.querySelector(".feature-statement");
     const posters = [...document.querySelectorAll(".project-rail-media")];
-    const tools = document.querySelector(".technology-grid");
+    const tools = document.querySelector(".tech-section");
     const rail = document.querySelector(".timeline-list");
     const nodes = [...rail.querySelectorAll(".timeline-item")];
     const dial = document.querySelector(".month-dial");
@@ -58,6 +59,7 @@
         const h = innerHeight;
         const heroHeight = intro.offsetHeight;
         const retreat = clamp(scrollY / heroHeight);
+        const nextSheet = feature.getBoundingClientRect().top;
         const image = cover.getBoundingClientRect();
         const copy = statement.getBoundingClientRect();
         const media = posters.map(node => node.getBoundingClientRect());
@@ -68,14 +70,18 @@
         const index = read === 0 ? -1 : read === 1 ? nodes.length - 1 :
             nodes.filter(node => node.getBoundingClientRect().top + 16 <= eye).length - 1;
 
-        // Let the title hang behind the next sheet, rather than slowing the scroll.
-        intro.classList.toggle("receding", retreat > .09);
-        set(intro, "--sink", (retreat * heroHeight * .91).toFixed(1) + "px");
-        set(intro, "--shrink", (1 - .24 * retreat).toFixed(4));
-        set(intro, "--dissolve", (1 - retreat ** 2).toFixed(3));
+        // Keep the shrinking copy inside its own sheet. The bottom edge must
+        // never travel down into the next heading, even on short screens.
+        set(intro, "--shrink", (1 - .32 * retreat).toFixed(4));
+        set(intro, "--dissolve", (1 - clamp(retreat / .81) ** 2).toFixed(3));
+        set(intro, "--erase", clamp(retreat * 2).toFixed(3));
 
-        const opening = clamp((h - image.top) / Math.min(h * .73, image.height * 1.2));
-        const crop = (1 - opening) ** 2;
+        // The two headings exchange scale. Scale from the top-left corner
+        // so neither the baseline nor the stars cross the cover below.
+        const unfold = clamp((h - nextSheet) / (h * .63));
+        set(feature, "--unfold", (1 - .24 * (1 - unfold) ** 2).toFixed(4));
+        const opening = clamp((h - image.top) / Math.min(h * .4, image.height * .9));
+        const crop = (1 - opening) ** 3;
         set(cover, "--crop", (crop * 16).toFixed(2) + "%");
         set(cover, "--zoom", (1 + crop * .19).toFixed(4));
         const progress = clamp((h * .87 - copy.top) / (h * .28 + copy.height * .52));
@@ -89,7 +95,7 @@
             set(posters[i], "--float", (turn * 25).toFixed(2) + "%");
         });
         const drift = .5 - clamp((h - stack.top) / (h + stack.height));
-        set(tools, "--drift", (drift * (compact.matches ? 12 : 7)).toFixed(2) + "vw");
+        set(tools, "--drift", (drift * (compact.matches ? 3 : 6)).toFixed(2) + "vw");
 
         set(rail, "--read", read.toFixed(4));
         set(dial, "--read", read.toFixed(4));
@@ -115,7 +121,11 @@
         departure?.disconnect();
         dial.hidden = reduced.matches;
         if (reduced.matches) {
-            intro.classList.remove("receding");
+            // WebKit may finish an in-flight hover after the media query
+            // changes. Stop it as well as preventing new transitions.
+            const shell = document.querySelector(".site-shell");
+            shell.getAnimations?.({ subtree: true }).forEach(animation => animation.cancel());
+            shell.querySelectorAll(".language-change").forEach(node => node.classList.remove("language-change"));
             reveals.forEach(node => node.classList.remove("arrived", "current", "ahead"));
             words.forEach(word => word.style.removeProperty("--fill"));
             active = undefined;

@@ -35,7 +35,7 @@
     position: absolute;
     content: "";
     inset: auto 0 6px;
-    height: 1px;
+    height: 2px;
     background: currentColor;
     transform-origin: right;
     transform: scaleX(0);
@@ -57,7 +57,7 @@
         left: 0;
         bottom: 6px;
         width: 1px;
-        height: 1px;
+        height: 2px;
         background: var(--ink);
         transform-origin: left;
         transform: translateX(var(--section-x, 0px)) scaleX(var(--section-width, 0));
@@ -69,7 +69,7 @@
     .primary-nav a:hover::after, .footer-inner nav a:hover::after { transform: scaleX(1); transform-origin: left; }
     .utility-button:hover, .contact-socials a:hover { background-color: var(--surface); }
     .intro-actions .outline-button:hover, .outline-button:hover, .project-feature-card:hover .project-link { background-color: var(--ink); border-color: var(--ink); color: var(--canvas); }
-    .solid-button:hover { background-color: var(--muted); border-color: var(--muted); }
+    .solid-button:hover { background-color: #82e449; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -79,7 +79,7 @@
         transition: background-color var(--micro), color var(--micro), border-color var(--micro), transform var(--micro) var(--settle);
     }
     .primary-nav::before, .primary-nav a::after, .footer-inner nav a::after, .menu-toggle span,
-    .arrow, .contact-socials img, .theme-icon {
+    .arrow, .contact-socials img, .lang-toggle svg {
         transition: transform var(--component) var(--glide);
     }
     .solid-button:active, .outline-button:active, .utility-button:active { transform: scale(.97); }
@@ -106,20 +106,36 @@
     .intro-description { --order: 2; }
     .intro-actions { --order: 3; }
 
+    /* The strokes and type enter in reading order. The underline unwrites
+       as the next sheet rolls up, including on a reverse scroll. */
+    .splash.leaving ~ .site-shell .rays path { animation: draw-mark var(--component) var(--glide) 640ms backwards; }
+    .splash.leaving ~ .site-shell .intro-name .bloom { animation: bloom var(--section) var(--recoil) 830ms backwards; }
+    .splash.leaving ~ .site-shell .flourish path { animation: draw-mark var(--component) var(--glide) 860ms backwards; }
+    .splash.leaving ~ .site-shell .flourish path + path { animation-delay: 980ms; }
+    .splash.leaving ~ .site-shell .intro-role strong::before { animation: highlight var(--component) var(--glide) 960ms backwards; }
     .intro-copy:not(:has(:focus-visible)) {
-        transform: translateY(var(--sink, 0)) scale(var(--shrink, 1));
+        transform-origin: center bottom;
+        transform: scale(var(--shrink, 1));
         opacity: var(--dissolve, 1);
     }
+    .flourish path, .rays path { stroke-dasharray: 1; stroke-dashoffset: var(--erase, 0); }
+    .bloom { transition: transform var(--component) var(--recoil); }
+    .bloom .wink { transform-origin: 10px -5px; transition: transform var(--micro) var(--settle); }
+    .bloom:is(:hover, :active) { transform: rotate(26deg) scale(1.12); }
+    .bloom:is(:hover, :active) .wink { transform: rotate(90deg) scale(.55, 1.35); }
+    .arrived .sparkles path {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: bloom var(--section) var(--recoil) calc(4 * var(--beat)) backwards;
+    }
+    .arrived .sparkles path + path { animation-delay: calc(6 * var(--beat)); }
+    .contact-section .arrived .bloom { animation: bloom var(--section) var(--recoil) backwards; }
     .orbit-field { opacity: var(--dissolve, 1); }
-    .field-toggle {
-        transition: transform var(--micro) var(--settle), visibility 0s, opacity var(--micro), background-color var(--micro);
-    }
-    .receding .field-toggle:not(:focus-visible) {
-        visibility: hidden;
-        opacity: 0;
-        transition-delay: 0s, var(--micro), 0s, 0s;
-    }
     .field-toggle:active { transform: scale(.93); }
+    .feature-stage h2 {
+        transform-origin: left top;
+        transform: scale(var(--unfold, 1));
+    }
     .project-feature-media { clip-path: inset(0 var(--crop, 0%) round var(--radius)); }
     .project-feature-media img { transform: scale(var(--zoom, 1)); transition: scale var(--section) var(--glide); }
     .project-feature-card:focus-visible .project-feature-media { clip-path: none; }
@@ -173,10 +189,10 @@
     .contact-actions.arrived a:focus-visible, .contact-socials.arrived a:focus-visible,
     .intro-actions:focus-within { animation: none; }
     .language-change { animation: typeset var(--component) var(--glide); }
-    .theme-icon { animation: turn var(--component) var(--settle); }
 }
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .lang-toggle:hover svg { transform: rotate(-21deg); }
     .intro-actions a:hover .arrow { transform: translateY(3px); }
     .contact-actions a:hover .arrow, .project-rail-card:hover .arrow { transform: translate(2px, -2px); }
     .project-feature-card:hover .project-link .arrow { animation: exchange var(--component) var(--exchange); }
@@ -233,12 +249,14 @@
 }
 @keyframes draw-in { from { transform: translateX(-22px); opacity: .18; } }
 @keyframes tool-in {
-    from { opacity: 0; transform: translateY(-74%) rotate(calc(var(--tilt) * -4)) scale(.72); }
+    from { opacity: 0; transform: translateY(-24%) rotate(calc(var(--tilt) * -2)) scale(.72); }
     65% { opacity: 1; transform: translateY(9%) rotate(calc(var(--tilt) * 1.4)) scale(1.03); }
     to { transform: rotate(var(--tilt)); }
 }
 @keyframes typeset { from { opacity: .45; transform: translateY(4px); } }
-@keyframes turn { from { transform: rotate(-30deg) scale(.75); } }
+@keyframes bloom { from { transform: rotate(-55deg) scale(.1); opacity: 0; } }
+@keyframes draw-mark { from { stroke-dashoffset: 1; } }
+@keyframes highlight { from { transform: scaleX(0); } }
 @keyframes exchange {
     48% { opacity: 0; transform: translate(75%, -75%); }
     49% { opacity: 0; transform: translate(-75%, 75%); }
@@ -261,9 +279,6 @@
 .glyph::before { content: attr(data-glyph); }
 .glyph:nth-child(3n + 2) { --pigment: #ea397d; --lean: 7deg; }
 .glyph:nth-child(3n) { --pigment: #f4832a; --lean: 4deg; }
-[data-plane="ink"] .glyph, :root[data-theme="dark"] .glyph { --pigment: #bba5ff; }
-[data-plane="ink"] .glyph:nth-child(3n + 2), :root[data-theme="dark"] .glyph:nth-child(3n + 2) { --pigment: #ff9bc5; }
-[data-plane="ink"] .glyph:nth-child(3n), :root[data-theme="dark"] .glyph:nth-child(3n) { --pigment: #ffcf6f; }
 @media (prefers-reduced-motion: no-preference) {
     .glyph { transition: transform 310ms var(--recoil), color var(--micro) var(--settle); }
     .is-setting .glyph { animation: drop-letter var(--section) var(--glide) calc(var(--i) * var(--letter-beat)) backwards; }
@@ -278,8 +293,8 @@
     65% { opacity: 1; transform: translateY(-.025em); }
 }
 @keyframes drop-letter {
-    from { clip-path: inset(0 0 100%); color: var(--pigment); transform: translateY(.68em) rotate(var(--lean)) scaleY(1.32); }
-    55% { clip-path: inset(-15%); color: var(--ink); transform: translateY(-.05em) scaleY(.94); }
+    from { clip-path: inset(0 0 100%); color: var(--pigment); transform: translateY(.14em) rotate(var(--lean)) scaleY(.66); }
+    55% { clip-path: inset(-15%); color: var(--ink); transform: translateY(-.016em) scaleY(1.02); }
     to { clip-path: inset(-15%); color: var(--ink); transform: none; }
 }
 
@@ -289,7 +304,7 @@
     75% { transform: scale(1.015, .97); }
 }
 @keyframes gather-letter {
-    from { opacity: 0; color: var(--pigment); transform: translateY(.45em) rotate(var(--lean)) scale(.82); }
+    from { opacity: 0; color: var(--pigment); transform: translateY(.09em) rotate(var(--lean)) scale(.72); }
     60% { opacity: 1; transform: translateY(-.035em); }
     to { color: var(--ink); transform: none; }
 }
