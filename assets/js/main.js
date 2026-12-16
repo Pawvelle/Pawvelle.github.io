@@ -6,16 +6,18 @@ const I18N = {
         "aria.primary": "Primary navigation",
         "aria.display": "Display controls",
         "aria.social": "Social profiles",
+        "aria.menu": "Menu",
+        "aria.footer": "Footer navigation",
         "nav.selected": "Selected Projects",
         "nav.stack": "Tech Stack",
         "nav.timeline": "Timeline",
         "nav.work": "Projects",
         "nav.contact": "Contact",
-        "intro.role": "CST Undergraduate\nLLM & AI Agent Developer",
+        "intro.study": "CST Undergraduate",
+        "intro.role": "LLM & AI Agent Developer",
         "intro.copy": "Building AI agents, exploring LLMs, and turning ideas into useful systems.",
         "intro.link.work": "View Projects",
         "intro.link.contact": "Get in Touch",
-        "intro.scroll": "Scroll to explore",
         "stack.title": "Tech Stack",
         "timeline.title": "Timeline",
         "timeline.1.title": "The 28th China Robot and Artificial Intelligence Competition (CRAIC)",
@@ -58,16 +60,18 @@ const I18N = {
         "aria.primary": "主导航",
         "aria.display": "显示设置",
         "aria.social": "社交平台",
+        "aria.menu": "菜单",
+        "aria.footer": "页脚导航",
         "nav.selected": "精选项目",
         "nav.stack": "技术栈",
         "nav.timeline": "时间线",
         "nav.work": "项目",
         "nav.contact": "联系",
-        "intro.role": "计算机科学与技术本科生\n大语言模型与 AI 智能体开发者",
-        "intro.copy": "构建 AI 智能体，探索大语言模型，并将想法转化为实用系统",
+        "intro.study": "计算机科学与技术本科生",
+        "intro.role": "大语言模型与 AI 智能体开发者",
+        "intro.copy": "构建 AI 智能体，探索大语言模型，\n并将想法转化为实用系统",
         "intro.link.work": "查看项目",
         "intro.link.contact": "与我联系",
-        "intro.scroll": "向下探索",
         "stack.title": "技术栈",
         "timeline.title": "时间线",
         "timeline.1.title": "第28届中国机器人及人工智能大赛（CRAIC）",
@@ -96,7 +100,7 @@ const I18N = {
         "selected.4.title": "RolyPunch Arena",
         "selected.4.desc": "一个使用 C++ 与 OpenGL 构建的三维交互场景，包含受击反馈、物理摆动与视角控制。",
         "contact.title": "保持联系",
-        "contact.copy": "正在把一些值得继续做下去的想法，慢慢变成真正可运行的东西。",
+        "contact.copy": "正在把一些值得继续做下去的想法，\n慢慢变成真正可运行的东西。",
         "contact.email": "邮箱",
         "footer.brand.desc": "AI Agent Developer",
         "theme.to.dark": "切换到深色模式",
@@ -109,12 +113,10 @@ const LANG_STORAGE_KEY = "pawvelle-lang";
 const THEME_STORAGE_KEY = "pawvelle-theme";
 const systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
 const themeColorMeta = document.querySelector("[data-theme-color]");
+const darkCover = document.querySelector(".project-feature-media source");
 const themeToggles = document.querySelectorAll("[data-theme-toggle]");
 const langToggles = document.querySelectorAll("[data-lang-toggle]");
 const siteHeader = document.querySelector(".site-header");
-const siteShell = document.getElementById("siteShell");
-const splash = document.getElementById("splash");
-const enterButtons = document.querySelectorAll("[data-enter-site]");
 
 function readStorage(key) {
     try {
@@ -162,7 +164,7 @@ function updateControlLabels() {
     });
 
     langToggles.forEach((button) => {
-        button.setAttribute("aria-label", dict["language.switch"]);
+        button.setAttribute("aria-label", button.textContent.trim() + " · " + dict["language.switch"]);
         button.setAttribute("title", dict["language.switch"]);
     });
 }
@@ -170,6 +172,8 @@ function updateControlLabels() {
 function applyTheme(theme, shouldSave = false) {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
+    // Let <picture> select one resource on load; a manual theme can override the OS.
+    if (darkCover) darkCover.media = theme === "dark" ? "all" : "not all";
 
     if (themeColorMeta) {
         themeColorMeta.setAttribute("content", theme === "dark" ? "#0A0A0A" : "#FFFFFF");
@@ -200,295 +204,103 @@ function applyLang(lang) {
         label.textContent = lang === "zh" ? "EN" : "中文";
     });
 
-    writeStorage(LANG_STORAGE_KEY, lang);
     updateControlLabels();
 }
-
-function enterSite() {
-    if (!document.body.classList.contains("splash-open")) return;
-
-    siteShell?.removeAttribute("inert");
-    siteShell?.setAttribute("aria-hidden", "false");
-    if (siteShell) siteShell.scrollTop = 0;
-
-    document.body.classList.remove("splash-open");
-    document.body.classList.add("portfolio-entered");
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    window.setTimeout(() => {
-        splash?.setAttribute("inert", "");
-        splash?.setAttribute("aria-hidden", "true");
-        document.getElementById("intro")?.focus({ preventScroll: true });
-    }, reducedMotion ? 0 : 1000);
-}
-
-function resetEntryScroll() {
-    window.scrollTo(0, 0);
-    if (siteShell) siteShell.scrollTop = 0;
-}
-
-function startSplashIntro() {
-    if (!splash) return;
-
-    const signature = splash.querySelector(".signature-wordmark");
-    let hasStarted = false;
-
-    const reveal = () => {
-        if (hasStarted) return;
-        hasStarted = true;
-        window.requestAnimationFrame(() => splash.classList.add("is-ready"));
-    };
-
-    if (!signature || signature.complete) {
-        reveal();
-        return;
-    }
-
-    signature.addEventListener("load", reveal, { once: true });
-    signature.addEventListener("error", reveal, { once: true });
-}
-
-resetEntryScroll();
-startSplashIntro();
 
 applyTheme(detectTheme());
 applyLang(currentLang);
 
-function releasePointerFocus(event) {
-    // Mouse/touch clicks leave focus on the control. A later keypress then flips
-    // the page into keyboard modality, so :focus-visible paints a ring around
-    // the still-focused toggle. Keyboard activation (detail === 0) keeps focus.
-    if (event.detail !== 0) event.currentTarget.blur();
-}
-
 themeToggles.forEach((button) => {
-    button.addEventListener("click", (event) => {
+    button.addEventListener("click", () => {
         applyTheme(activeTheme() === "dark" ? "light" : "dark", true);
-        releasePointerFocus(event);
     });
 });
 
 langToggles.forEach((button) => {
-    button.addEventListener("click", (event) => {
+    button.addEventListener("click", () => {
+        // Keep the item being read in place when translations reflow above it.
+        const readingLine = window.innerHeight * .4;
+        const anchor = [...document.querySelectorAll("main section, .timeline-item, footer")]
+            .filter((item) => item.getBoundingClientRect().top <= readingLine).pop();
+        const top = anchor?.getBoundingClientRect().top;
         currentLang = currentLang === "zh" ? "en" : "zh";
         applyLang(currentLang);
-        releasePointerFocus(event);
+        writeStorage(LANG_STORAGE_KEY, currentLang);
+        if (anchor) {
+            window.scrollBy({ top: anchor.getBoundingClientRect().top - top, behavior: "instant" });
+        }
+        window.dispatchEvent(new Event("pawvelle:language"));
     });
 });
 
-enterButtons.forEach((button) => button.addEventListener("click", enterSite));
-
-const syncSystemTheme = () => {
+function syncSystemTheme() {
     if (!storedTheme()) applyTheme(detectTheme());
-};
+}
 
 if (systemThemeQuery.addEventListener) {
     systemThemeQuery.addEventListener("change", syncSystemTheme);
-} else if (systemThemeQuery.addListener) {
+} else {
     systemThemeQuery.addListener(syncSystemTheme);
 }
 
-siteShell?.addEventListener("scroll", () => {
-    siteHeader?.classList.toggle("is-scrolled", siteShell.scrollTop > 16);
-}, { passive: true });
+(function setupNavigation() {
+    const menu = document.querySelector(".menu-toggle");
+    const compact = matchMedia("(max-width: 800px)");
+    const nav = document.querySelector(".primary-nav");
+    const links = [...nav.querySelectorAll("a")];
+    const sections = links.map((link) => document.querySelector(link.hash));
+    let frame, active = -1;
 
-window.addEventListener("pageshow", () => {
-    if (document.body.classList.contains("splash-open")) resetEntryScroll();
-});
-
-// Do not reset scroll on beforeunload: mailto:/external-protocol navigations can
-// fire it, which yanked the contact section back to the top of the page.
-
-(function setupReveals() {
-    const targets = document.querySelectorAll("[data-reveal]");
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (reducedMotion || !("IntersectionObserver" in window)) {
-        targets.forEach((element) => element.classList.add("is-visible"));
-        return;
+    function setMenu(open) {
+        menu.setAttribute("aria-expanded", String(open));
+        nav.toggleAttribute("inert", compact.matches && !open);
     }
 
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
+    function update() {
+        frame = null;
+        const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+        let current = -1;
+        sections.forEach((section, i) => {
+            if (section.getBoundingClientRect().top <= innerHeight * .36) current = i;
         });
-    }, { threshold: 0.1, rootMargin: "0px 0px -8% 0px" });
+        if (atEnd) current = links.length - 1;
 
-    targets.forEach((element) => observer.observe(element));
-})();
-
-(function setupActiveNavigation() {
-    const sections = document.querySelectorAll("#intro, #tech-stack, #timeline, #selected-work, #contact");
-    const links = document.querySelectorAll(".primary-nav a[href^='#']");
-
-    if (!sections.length || !links.length || !siteShell) return;
-
-    const sectionList = Array.from(sections);
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let navigationLock = null;
-    let navigationLockTimer = null;
-    let navigationFrame = null;
-
-    function setActiveLink(href) {
-        links.forEach((link) => {
-            link.classList.toggle("is-active", link.getAttribute("href") === href);
-        });
+        siteHeader.classList.toggle("is-scrolled", window.scrollY > 12);
+        if (current === active) return;
+        links[active]?.removeAttribute("aria-current");
+        links[current]?.setAttribute("aria-current", "location");
+        active = current;
     }
 
-    function updateActiveFromViewport() {
-        if (navigationLock) return;
-
-        const headerBottom = siteHeader?.getBoundingClientRect().bottom || 0;
-        const activationLine = Math.max(headerBottom + 1, window.innerHeight * 0.3);
-        const activeSection = sectionList.find((section) => {
-            const rect = section.getBoundingClientRect();
-            return rect.top <= activationLine && rect.bottom > activationLine;
-        }) || sectionList.slice().sort((first, second) => (
-            Math.abs(first.getBoundingClientRect().top - activationLine)
-            - Math.abs(second.getBoundingClientRect().top - activationLine)
-        ))[0];
-
-        if (activeSection) setActiveLink(`#${activeSection.id}`);
+    function schedule() {
+        frame ??= requestAnimationFrame(update);
     }
 
-    function requestActiveUpdate() {
-        if (navigationFrame !== null) return;
-
-        navigationFrame = window.requestAnimationFrame(() => {
-            navigationFrame = null;
-            updateActiveFromViewport();
-        });
-    }
-
-    links.forEach((link) => {
-        link.addEventListener("click", () => {
-            navigationLock = link.getAttribute("href");
-            setActiveLink(navigationLock);
-
-            window.clearTimeout(navigationLockTimer);
-            navigationLockTimer = window.setTimeout(() => {
-                navigationLock = null;
-                requestActiveUpdate();
-            }, reducedMotion ? 100 : 1000);
-        });
+    const isOpen = () => menu.getAttribute("aria-expanded") === "true";
+    menu.addEventListener("click", () => setMenu(!isOpen()));
+    siteHeader.addEventListener("click", (event) => {
+        if (isOpen() && event.target.closest("a")) setMenu(false);
     });
-
-    siteShell.addEventListener("scroll", requestActiveUpdate, { passive: true });
-    window.addEventListener("resize", requestActiveUpdate);
-    requestActiveUpdate();
-})();
-
-(function setupContactCentering() {
-    // The contact section is a tall, vertically-centered closing statement, so a
-    // plain top-aligned anchor jump leaves its heading sitting oddly low (or, if
-    // compensated with a fixed offset, risks revealing the footer on tall
-    // viewports). Centering the target in the viewport keeps it looking right at
-    // any window height.
-    const contact = document.getElementById("contact");
-    if (!contact) return;
-
-    const links = document.querySelectorAll('a[href="#contact"]');
-    if (!links.length) return;
-
-    links.forEach((link) => {
-        link.addEventListener("click", (event) => {
-            event.preventDefault();
-            const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            contact.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
-            history.pushState(null, "", "#contact");
-        });
+    // Touch WebKit needs a listener on the backdrop owner to synthesize a click.
+    document.querySelector("main").addEventListener("click", () => {
+        if (isOpen()) setMenu(false);
     });
-})();
-
-(function setupProjectRailReel() {
-    const stage = document.getElementById("projectScrollStage");
-    const grid = document.getElementById("projectFeatureGrid");
-    const feature = document.getElementById("projectFeature");
-    const viewport = document.getElementById("projectRailViewport");
-    const track = document.getElementById("projectRailTrack");
-
-    if (!stage || !grid || !feature || !viewport || !track) return;
-
-    const PIN_BREAKPOINT = 900;
-    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let extraScroll = 0;
-    let headerHeight = 0;
-    let ticking = false;
-
-    function reset() {
-        grid.classList.remove("is-pinned");
-        grid.style.top = "";
-        viewport.style.height = "";
-        track.style.transform = "";
-        stage.style.height = "";
-        extraScroll = 0;
-    }
-
-    function measure() {
-        const eligible = !reducedMotionQuery.matches && window.innerWidth > PIN_BREAKPOINT;
-
-        if (!eligible) {
-            reset();
-            return;
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && isOpen()) {
+            setMenu(false);
+            menu.focus();
         }
-
-        const featureHeight = feature.offsetHeight;
-        // Exclude the reveal animation's temporary 24px offset from the scroll distance.
-        const trackHeight = track.offsetHeight;
-        const extra = Math.round(trackHeight - featureHeight);
-
-        if (extra <= 0) {
-            reset();
-            return;
-        }
-
-        // Recompute in place (never bounce height back to auto first): collapsing the
-        // tall spacer momentarily would clamp the scroll position while the user is
-        // mid-scroll inside the pinned range, yanking the page back up.
-        headerHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-height")) || 0;
-        extraScroll = extra;
-
-        grid.classList.add("is-pinned");
-        grid.style.top = `${headerHeight}px`;
-        viewport.style.height = `${featureHeight}px`;
-        stage.style.height = `${featureHeight + extra}px`;
-
-        applyProgress();
-    }
-
-    function applyProgress() {
-        if (extraScroll <= 0) return;
-
-        const stageTop = stage.getBoundingClientRect().top;
-        const scrolledPast = headerHeight - stageTop;
-        const progress = Math.min(1, Math.max(0, scrolledPast / extraScroll));
-
-        track.style.transform = `translateY(-${(progress * extraScroll).toFixed(1)}px)`;
-    }
-
-    function onScroll() {
-        if (ticking) return;
-        ticking = true;
-        window.requestAnimationFrame(() => {
-            applyProgress();
-            ticking = false;
-        });
-    }
-
-    siteShell?.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", measure);
-    reducedMotionQuery.addEventListener?.("change", measure);
-    document.fonts?.ready?.then(measure).catch(() => {});
-
-    if ("ResizeObserver" in window) {
-        const resizeObserver = new ResizeObserver(() => measure());
-        resizeObserver.observe(feature);
-        resizeObserver.observe(track);
-    }
-
-    langToggles.forEach((button) => button.addEventListener("click", () => window.setTimeout(measure, 0)));
-
-    measure();
+    });
+    document.addEventListener("focusin", (event) => {
+        if (isOpen() && !siteHeader.contains(event.target)) setMenu(false);
+    });
+    compact.addEventListener("change", () => setMenu(false));
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("pawvelle:language", schedule);
+    window.addEventListener("pageshow", schedule);
+    document.fonts?.ready.then(schedule);
+    setMenu(false);
+    siteHeader.classList.add("has-menu");
+    update();
 })();
