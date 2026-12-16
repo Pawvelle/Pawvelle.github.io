@@ -166,10 +166,11 @@ Check the rotated elements during their entrance as well as after settling.
 
 ### Local assets
 
-The [site icon](./assets/icons/favicon.svg) pairs a geometric P with the
-opening sparkle and the GitHub button's coral. Keep the 32, 192 and 512 px
-PNGs in sync with the vector. The 180 px Apple touch icon uses the same
-artwork with a full-bleed background for the system's own corner mask.
+The [favicon](./favicon.ico) uses the same [portrait](./assets/images/portrait.jpg)
+as the navigation avatar. Export the 16, 32 and 48 px ICO entries and the
+[32 px PNG](./assets/icons/favicon-32.png) with the navigation's circular mask.
+Keep the 180 px Apple touch icon and 192/512 px manifest icons full-bleed
+so the operating system can apply its own mask.
 
 The optional [Matter.js 0.20.0 build](./assets/vendor/matter-0.20.0.min.js)
 is vendored unmodified from [matter-js](https://www.npmjs.com/package/matter-js/v/0.20.0)
