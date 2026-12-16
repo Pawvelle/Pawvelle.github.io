@@ -6,6 +6,7 @@
     if (!ctx) return;
     const hero = canvas.parentElement;
     const copy = hero.querySelector(".intro-copy");
+    const motto = copy.querySelector(".intro-motto");
     const caption = copy.querySelector(".intro-caption");
     const github = copy.querySelector(".github-button");
     const layer = hero.querySelector(".pointer-field");
@@ -117,15 +118,17 @@
         const arc = parseFloat(getComputedStyle(hero, "::after").height);
         floor = height - arc - (compact ? 50 : 64);
         const below = copy.offsetTop + copy.offsetHeight;
-        // Keep the idle cluster in the actual margin of the translated copy.
-        // On portrait phones the space underneath the action is wider.
+        // Short captions leave more horizontal room than the title does.
+        // Keep the idle orbit below the title, or below the CTA on portrait phones.
         const beside = !compact || height < 400;
+        const above = beside ? motto : github;
+        const top = copy.offsetTop + above.offsetTop + above.offsetHeight + 8;
         const room = Math.max(12, Math.min(caption.offsetLeft, github.offsetLeft) - margin);
         home = {
             x: beside ? Math.min(width * .145, room * .56) : width * .22,
-            y: beside ? floor - 72 : floor - clamp((floor - below) / 2, 16, 56),
+            y: beside ? Math.max(floor - 72, (floor + top) / 2) : floor - clamp((floor - below) / 2, 16, 56),
             right: beside ? room : width - margin,
-            top: beside ? 8 : copy.offsetTop + github.offsetTop + github.offsetHeight + 8
+            top
         };
         for (const cursor of cursors) {
             // Do not strand the group over the text after rotating a phone.

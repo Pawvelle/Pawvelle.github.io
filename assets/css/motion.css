@@ -431,14 +431,16 @@
     .scenery > * {
         transform: translateY(calc(var(--travel) * 13%)) rotate(calc(var(--turn) + var(--travel) * 24deg));
     }
-    .gallery-controls button, .project-rail-card, .brand-signature {
+    .gallery-controls button, .project-rail-card {
         transition: translate var(--component) var(--glide), background-color var(--micro) var(--settle);
     }
+    .brand-signature { transition: rotate var(--component) var(--glide); }
     .project-rail-media--minecompanion img { transition: transform var(--section) var(--glide); }
     .gallery-controls button:active { translate: 0 2px; }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .project-gallery:not(.dragging) .project-rail-card:hover { translate: 0 -10px; }
     .project-rail-card:hover .project-rail-media--minecompanion img { transform: scale(1.065); }
-    .header-brand:hover .brand-signature, .footer-signature:hover .brand-signature { translate: 0 -3px; }
+    /* Return to the original writing angle, keeping the start of the pen stroke anchored. */
+    :is(.header-brand, .footer-signature):hover .brand-signature { rotate: -3.5deg; }
 }

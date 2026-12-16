@@ -119,15 +119,13 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.55; stro
     --edge: clamp(22px, 3vw, 44px);
     width: min(1360px, 100% - 2 * var(--edge));
 }
-.header-brand, .header-tools, .primary-nav, .header-contact,
+.header-brand, .footer-signature, .header-tools, .primary-nav, .header-contact,
 .footer-inner nav, .contact-socials { display: flex; align-items: center; }
-.header-brand {
-    min-height: 44px;
-    justify-self: start;
-    gap: 11px;
-}
+.header-brand, .footer-signature { min-height: 44px; }
+.header-brand { justify-self: start; gap: 10px; }
 .header-brand .avatar { width: 38px; height: 38px; border-radius: 50%; }
-.brand-signature { width: clamp(108px, 8.8vw, 132px); height: auto; }
+/* Both marks follow the avatar's scale, not the width of the page. */
+.brand-signature { width: 100px; height: auto; transform-origin: left center; }
 .primary-nav {
     gap: clamp(18px, 2.05vw, 34px);
     font-size: clamp(15px, 1.12vw, 17px);
@@ -162,6 +160,7 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.55; stro
 @media (max-width: 959px) {
     .header-brand { gap: 8px; }
     .header-brand .avatar { width: 32px; height: 32px; }
+    .brand-signature { width: 86px; }
     .primary-nav { font-size: 14px; gap: 16px; }
     .header-tools { font-size: 14px; gap: 2px; }
     .header-contact { padding-inline: 10px; }
@@ -169,7 +168,7 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.55; stro
 @media (max-width: 759px) {
     .header-inner { grid-template-columns: 1fr auto auto; --edge: 4vw; gap: 2px; }
     .header-tools { grid-area: 1 / 2; }
-    .header-brand .brand-signature { width: clamp(76px, 23vw, 100px); }
+    .brand-signature { width: 80px; }
     .header-brand .avatar { width: 29px; height: 29px; }
     .header-contact { gap: 4px; padding-inline: 7px; }
     .header-contact .arrow { width: 14px; height: 14px; }
@@ -965,23 +964,23 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
     padding-bottom: .04em;
 }
 .footer-wordmark [data-letters] { margin-left: -.08em; }
-.footer-base { padding-block: 14px; gap: 6vw; }
-.footer-base .brand-signature { width: clamp(102px, 10vw, 164px); }
+.footer-base { padding-block: 14px; gap: 6vw; min-height: var(--header-height); }
 .footer-base nav {
-    width: min(74%, 1120px);
+    width: 80%;
     justify-content: space-between;
     text-transform: uppercase;
-    font: 500 clamp(11px, .86vw, 14px)/1.3 ui-monospace, "SFMono-Regular", Menlo, Consolas, "Noto Sans SC", monospace;
-    letter-spacing: .04em;
+    font-size: clamp(11px, .88vw, 14px);
+    font-weight: 570;
+    letter-spacing: .05em;
 }
-.footer-base nav:lang(zh) { font-size: clamp(13px, 1vw, 17px); }
+.footer-base nav:lang(zh) { font-size: clamp(13px, 1vw, 16px); letter-spacing: 0; }
 .footer-base nav a { gap: .5em; }
 .footer-base .arrow { width: 1.3em; height: 1.3em; }
 @media (min-aspect-ratio: 6/5) and (min-width: 760px) {
     .contact-section { min-height: calc(100svh - var(--header-height)); }
 }
 @media (min-aspect-ratio: 17/10) {
-    .footer-index, .footer-base { min-height: clamp(56px, 10svh, 112px); }
+    .footer-index { min-height: clamp(56px, 10svh, 112px); }
     .footer-wordmark { line-height: .91; }
     .contact-actions { margin-top: clamp(24px, 4svh, 48px); }
 }
@@ -999,7 +998,6 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
     .footer-index nav a { font-size: clamp(12px, 3.38vw, 16px); }
     .footer-wordmark { padding-block: .1em .19em; }
     .footer-base { align-items: flex-start; gap: 5vw; padding-block: 20px; }
-    .footer-base .brand-signature { width: clamp(80px, 23vw, 115px); }
     .footer-base nav { display: grid; grid-template-columns: auto auto; gap: 0 10px; width: min(66%, 300px); }
     .footer-base nav a { font-size: clamp(10px, 2.55vw, 14px); letter-spacing: 0; }
     .footer-base nav:lang(zh) a { font-size: 13px; }

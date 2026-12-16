@@ -26,8 +26,8 @@ the same files work on GitHub Pages. The [archive](./legacy/) is independent.
   [GitHub avatar](https://github.com/Pawvelle). **DREAM IN / CODE** is an
   adaptation, not a quote from the GitHub bio. Keep its two lines in English
   in both locales. Update the heading's accessible name and the lettering
-  map together when changing the words. The bilingual line beneath describes
-  what the agents do: plan tasks and use tools. Personal interests live in About.
+  map together when changing the words. The bilingual line beneath highlights
+  “curiosity” / “好奇心”. The technical introduction lives in About.
   The short introduction uses the profile README and the portfolio's degree
   description. No GitHub requests are made on page load.
 
@@ -35,8 +35,10 @@ the same files work on GitHub Pages. The [archive](./legacy/) is independent.
 
 [Tokens and presets](./assets/css/motion.css) use two scales. The compact
 values apply through 680 px. The timeline changes layout at 800 px.
-The sticky header pairs the original avatar and handwritten signature with a
-centred group of four chapter links. Below 760 px the chapters move into a
+The header and footer use a [small-size trace](./assets/images/signature-compact.svg)
+of the handwritten signature, with heavier strokes and a 3.5° tilt correction.
+The signed photo keeps the [original ink](./assets/images/signature.webp).
+The four chapter links are centred. Below 760 px they move into a
 menu. Contact and the language switch stay directly accessible. At the bottom,
 a six-link footer menu takes over, including a return link. The header comes
 back on keyboard focus. Without JavaScript the links remain exposed.
