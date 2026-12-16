@@ -7,6 +7,8 @@ const I18N = {
         "aria.display": "Display controls",
         "aria.social": "Social profiles",
         "aria.menu": "Menu",
+        "motion.pause": "Pause background motion",
+        "motion.play": "Play background motion",
         "aria.footer": "Footer navigation",
         "nav.selected": "Selected Projects",
         "nav.stack": "Tech Stack",
@@ -61,6 +63,8 @@ const I18N = {
         "aria.display": "显示设置",
         "aria.social": "社交平台",
         "aria.menu": "菜单",
+        "motion.pause": "暂停背景动画",
+        "motion.play": "播放背景动画",
         "aria.footer": "页脚导航",
         "nav.selected": "精选项目",
         "nav.stack": "技术栈",
@@ -284,6 +288,7 @@ if (systemThemeQuery.addEventListener) {
     const nav = document.querySelector(".primary-nav");
     const links = [...nav.querySelectorAll("a")];
     const sections = links.map((link) => document.querySelector(link.hash));
+    const planes = [...document.querySelectorAll("main section, main [data-plane], footer")];
     let frame, active = -1;
 
     function setMenu(open) {
@@ -303,12 +308,17 @@ if (systemThemeQuery.addEventListener) {
     function update() {
         frame = null;
         const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+        const masthead = siteHeader.offsetHeight + 1;
+        let plane = "paper";
         let current = -1;
-        sections.forEach((section, i) => {
-            if (section.getBoundingClientRect().top <= innerHeight * .36) current = i;
-        });
+        for (const surface of planes) {
+            const top = surface.getBoundingClientRect().top;
+            if (top <= masthead) plane = surface.dataset.plane || "paper";
+            if (top <= innerHeight * .36 && surface.matches("section")) current = sections.indexOf(surface);
+        }
         if (atEnd) current = links.length - 1;
 
+        if (siteHeader.dataset.plane !== plane) siteHeader.dataset.plane = plane;
         siteHeader.classList.toggle("is-scrolled", window.scrollY > 12);
         if (current === active) return;
         links[active]?.removeAttribute("aria-current");

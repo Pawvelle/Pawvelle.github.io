@@ -14,6 +14,8 @@
     --signature-duration: 1100ms;
     --signature-detail: 600ms;
     --lift: 16px;
+    --recoil: cubic-bezier(.18, .81, .29, 1.28);
+    --letter-beat: 31ms;
 }
 
 @media (max-width: 680px) {
@@ -24,6 +26,7 @@
         --beat: 54ms;
         --step: 28ms;
         --lift: 14px;
+        --letter-beat: 23ms;
     }
 }
 
@@ -65,14 +68,14 @@
 @media (hover: hover) and (pointer: fine) {
     .primary-nav a:hover::after, .footer-inner nav a:hover::after { transform: scaleX(1); transform-origin: left; }
     .utility-button:hover, .contact-socials a:hover { background-color: var(--surface); }
-    .outline-button:hover, .project-feature-card:hover .project-link { background-color: var(--ink); border-color: var(--ink); color: var(--canvas); }
+    .intro-actions .outline-button:hover, .outline-button:hover, .project-feature-card:hover .project-link { background-color: var(--ink); border-color: var(--ink); color: var(--canvas); }
     .solid-button:hover { background-color: var(--muted); border-color: var(--muted); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
     html { scroll-behavior: smooth; }
-    /* Control feedback stays local; the page background never animates on scroll. */
-    .site-header, .solid-button, .outline-button, .utility-button, .contact-socials a, .project-link {
+    /* The navigation changes ink at the boundary of each sheet. */
+    .site-header, .field-toggle, .solid-button, .outline-button, .utility-button, .contact-socials a, .project-link {
         transition: background-color var(--micro), color var(--micro), border-color var(--micro), transform var(--micro) var(--settle);
     }
     .primary-nav::before, .primary-nav a::after, .footer-inner nav a::after, .menu-toggle span,
@@ -103,27 +106,72 @@
     .intro-description { --order: 2; }
     .intro-actions { --order: 3; }
 
-    .project-feature-media { clip-path: inset(0 var(--crop, 0%) round max(12px, 3%) / max(12px, 6%)); }
-    .project-feature-media img { transform: scale(var(--zoom, 1)); }
+    .intro-copy:not(:has(:focus-visible)) {
+        transform: translateY(var(--sink, 0)) scale(var(--shrink, 1));
+        opacity: var(--dissolve, 1);
+    }
+    .orbit-field { opacity: var(--dissolve, 1); }
+    .field-toggle {
+        transition: transform var(--micro) var(--settle), visibility 0s, opacity var(--micro), background-color var(--micro);
+    }
+    .receding .field-toggle:not(:focus-visible) {
+        visibility: hidden;
+        opacity: 0;
+        transition-delay: 0s, var(--micro), 0s, 0s;
+    }
+    .field-toggle:active { transform: scale(.93); }
+    .project-feature-media { clip-path: inset(0 var(--crop, 0%) round var(--radius)); }
+    .project-feature-media img { transform: scale(var(--zoom, 1)); transition: scale var(--section) var(--glide); }
     .project-feature-card:focus-visible .project-feature-media { clip-path: none; }
-    .project-rail-media img, .project-feature-media img { transition: scale var(--section) var(--glide); }
+    .project-feature-body.arrived > :not(.feature-statement) {
+        animation: cut var(--section) var(--glide) backwards;
+    }
+    .project-feature-body.arrived time { animation-delay: var(--beat); }
+    .project-feature-body.arrived .project-link { animation-delay: calc(2 * var(--beat)); }
+    .project-rail-item { --angle: -5deg; }
+    .project-rail-item:nth-child(2) { --angle: 4deg; }
+    .project-rail-item:nth-child(3) { --angle: 7deg; }
+    .project-rail-item.arrived .project-rail-card {
+        animation: print-in var(--cinematic) var(--glide) calc(var(--i) * var(--beat) * 1.6) backwards;
+    }
+    .project-rail-body.arrived {
+        animation: cut var(--section) var(--glide) calc(var(--i) * var(--beat)) backwards;
+    }
+    .poster-art { translate: 0 var(--float, 0%); rotate: var(--turn, 0deg); }
+    .poster-art, .poster-art::before, .poster-art::after {
+        transition: transform var(--section) var(--glide);
+    }
+
+    .month-dial.arrived svg { animation: wind var(--cinematic) var(--glide) backwards; }
+    .dial-reel { transition: transform var(--component) var(--glide); }
     .timeline-list::after { transform: scaleY(var(--read, 1)); }
     .timeline-list .reading-point { transform: translateY(var(--cursor)); opacity: var(--point, 0); }
-    .timeline-item::before { transition: transform var(--component) var(--settle), background-color var(--micro); }
-    .timeline-item.ahead::before { background: var(--line); transform: scale(.66); }
-    .tech-logo { transition: transform var(--component) cubic-bezier(.2, .78, .24, 1.16); }
-
-    /* Reveals run once, only after intersection. There is no hidden waiting state. */
-    .section-title.arrived, .contact-section h2.arrived { animation: cut var(--section) var(--glide) backwards; }
-    .project-feature-body.arrived, .contact-section p.arrived, .contact-actions.arrived {
-        animation: rise var(--component) var(--settle) var(--beat) backwards;
+    .timeline-item::before, .timeline-card time {
+        transition: transform var(--component) var(--settle), background-color var(--micro), color var(--micro);
     }
-    .contact-actions.arrived { animation-delay: calc(2 * var(--beat)); }
-    .project-rail-item.arrived { animation: cut var(--section) var(--glide) calc(var(--i) * var(--beat)) backwards; }
-    .timeline-item.arrived .timeline-card { animation: draw-in var(--component) var(--settle) backwards; }
-    .technology-grid li.arrived { animation: tool-in var(--component) var(--settle) calc(var(--i) * var(--step)) backwards; }
+    .timeline-item.ahead::before { background: var(--line); transform: scale(.66); }
+    .timeline-item.arrived time { animation: draw-in var(--component) var(--glide) backwards; }
+    .timeline-item.arrived h3 { animation: cut var(--section) var(--glide) var(--beat) backwards; }
+    .timeline-item.arrived p { animation: rise var(--section) var(--glide) calc(var(--beat) * 2) backwards; }
+
+    .technology-grid li {
+        translate: var(--drift, 0) 0;
+        transition: transform var(--component) var(--recoil);
+    }
+    .technology-grid li:nth-child(n+6) { translate: calc(-1 * var(--drift, 0px)) 0; }
+    .technology-grid li.arrived {
+        animation: tool-in var(--section) var(--glide) calc(var(--i) * var(--beat)) backwards;
+    }
+    .tech-logo { transition: transform var(--component) var(--recoil); }
+    .contact-section p.arrived, .contact-actions.arrived a, .contact-socials.arrived a {
+        animation: rise var(--section) var(--glide) var(--beat) backwards;
+    }
+    .contact-actions.arrived a:last-child { animation-delay: calc(2 * var(--beat)); }
+    .contact-socials.arrived a { animation-delay: calc(var(--beat) + var(--i) * var(--step)); }
     .footer-profile img.arrived { animation: signature-in var(--cinematic) var(--glide) backwards; }
-    .project-rail-item:focus-within, .contact-actions:focus-within, .intro-actions:focus-within { animation: none; }
+    .project-rail-item.arrived .project-rail-card:focus-visible,
+    .contact-actions.arrived a:focus-visible, .contact-socials.arrived a:focus-visible,
+    .intro-actions:focus-within { animation: none; }
     .language-change { animation: typeset var(--component) var(--glide); }
     .theme-icon { animation: turn var(--component) var(--settle); }
 }
@@ -133,19 +181,20 @@
     .contact-actions a:hover .arrow, .project-rail-card:hover .arrow { transform: translate(2px, -2px); }
     .project-feature-card:hover .project-link .arrow { animation: exchange var(--component) var(--exchange); }
     .project-feature-card:is(:hover, :focus-visible) .orbit-ring { animation: trace var(--cinematic) var(--glide); }
-    .project-feature-card:hover img, a.project-rail-card:hover img { scale: 1.022; }
+    .project-feature-card:hover img { scale: 1.022; }
+    .project-rail-card:hover .sleeve { transform: rotate(-3deg) translateX(-5%); }
+    .project-rail-card:hover .sleeve::before, .project-rail-card:hover .sleeve::after { transform: translateX(14%) rotate(120deg); }
+    .project-rail-card:hover .print { transform: rotate(11deg); }
+    .project-rail-card:hover .print::before { transform: rotate(-31deg); }
+    .project-rail-card:hover .print::after { transform: rotate(-16deg); }
+    .project-rail-card:is(:hover, :focus-visible) .monitor { transform: rotate(3deg) translateY(-4%) scale(1.045); }
     .contact-socials a:hover img { transform: translateY(-2px); }
-    .technology-grid li:hover .tech-logo { transform: translateY(-3px) scale(1.075); }
-    .technology-grid li:hover::after {
-        content: "";
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--ink);
-        animation: orbit var(--cinematic) var(--glide) both;
-    }
+    .technology-grid li:hover { transform: translateY(-6px) rotate(0) scale(1.075); }
+    .technology-grid li:hover .tech-logo { transform: rotate(-13deg) scale(1.13); }
 }
-
+@media (prefers-reduced-motion: no-preference) {
+    .technology-grid li:active, .project-rail-card:active .poster-art { transform: scale(.95); }
+}
 @media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
     .site-header + main::after { transition: opacity var(--micro); }
     .has-menu .primary-nav {
@@ -156,7 +205,8 @@
     .menu-toggle[aria-expanded="true"] + .primary-nav a {
         animation: rise var(--component) var(--glide) calc(var(--i) * var(--step)) backwards;
     }
-    .project-rail-item.arrived { animation-delay: 0s; }
+    .project-rail-item.arrived .project-rail-card { animation-delay: 0s; }
+    .technology-grid li.arrived { animation-delay: calc(var(--i) * var(--step)); }
 }
 
 @keyframes signature-in {
@@ -165,24 +215,28 @@
 }
 @keyframes leave-sheet { to { transform: translateY(-100%); } }
 @keyframes enter-sheet { from { transform: translateY(100dvh); } }
-@keyframes expand { from { opacity: 0; transform: scale(.84); } }
+@keyframes expand { from { opacity: 0; } }
 @keyframes trace {
     from { opacity: .9; stroke-dasharray: 1; stroke-dashoffset: 1; }
     65% { opacity: .65; stroke-dasharray: 1; stroke-dashoffset: 0; }
     to { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: -.4; }
 }
-@keyframes orbit {
-    from { transform: rotate(-230deg) translateX(calc(var(--disc) / 2)); opacity: 0; }
-    20%, 75% { opacity: 1; }
-    to { transform: rotate(-30deg) translateX(calc(var(--disc) / 2)); opacity: 0; }
+@keyframes wind { from { opacity: .2; transform: rotate(-55deg) scale(.84); } }
+@keyframes print-in {
+    from { opacity: .1; transform: translateY(22%) rotate(var(--angle)) scale(.87); }
+    64% { opacity: 1; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(var(--lift)); } }
 @keyframes cut {
     from { clip-path: inset(0 0 100%); transform: translateY(var(--lift)); }
     to { clip-path: inset(0 0 -5%); transform: none; }
 }
-@keyframes draw-in { from { transform: translateX(calc(var(--lift) * .6)); opacity: .25; } }
-@keyframes tool-in { from { opacity: 0; transform: translateY(12px) scale(.92); } }
+@keyframes draw-in { from { transform: translateX(-22px); opacity: .18; } }
+@keyframes tool-in {
+    from { opacity: 0; transform: translateY(-74%) rotate(calc(var(--tilt) * -4)) scale(.72); }
+    65% { opacity: 1; transform: translateY(9%) rotate(calc(var(--tilt) * 1.4)) scale(1.03); }
+    to { transform: rotate(var(--tilt)); }
+}
 @keyframes typeset { from { opacity: .45; transform: translateY(4px); } }
 @keyframes turn { from { transform: rotate(-30deg) scale(.75); } }
 @keyframes exchange {
@@ -199,25 +253,45 @@
     pointer-events: none;
     user-select: none;
     color: var(--ink);
-    --accent: #5672a0;
-    color: color-mix(in srgb, var(--accent) var(--pressure, 0%), var(--ink));
-    transform-origin: center 70%;
+    --pigment: #7252ed;
+    --lean: -9deg;
+    color: color-mix(in srgb, var(--pigment) var(--pressure, 0%), var(--ink));
+    transform-origin: center 72%;
 }
 .glyph::before { content: attr(data-glyph); }
-.glyph:nth-child(3n + 2) { --accent: #bc5275; }
-.glyph:nth-child(3n) { --accent: #ba7b30; }
-:root[data-theme="dark"] .glyph { --accent: #acbfff; }
-:root[data-theme="dark"] .glyph:nth-child(3n + 2) { --accent: #ffadca; }
-:root[data-theme="dark"] .glyph:nth-child(3n) { --accent: #efc185; }
+.glyph:nth-child(3n + 2) { --pigment: #ea397d; --lean: 7deg; }
+.glyph:nth-child(3n) { --pigment: #f4832a; --lean: 4deg; }
+[data-plane="ink"] .glyph, :root[data-theme="dark"] .glyph { --pigment: #bba5ff; }
+[data-plane="ink"] .glyph:nth-child(3n + 2), :root[data-theme="dark"] .glyph:nth-child(3n + 2) { --pigment: #ff9bc5; }
+[data-plane="ink"] .glyph:nth-child(3n), :root[data-theme="dark"] .glyph:nth-child(3n) { --pigment: #ffcf6f; }
 @media (prefers-reduced-motion: no-preference) {
-    .glyph { transition: transform 270ms cubic-bezier(.18, .81, .29, 1.38), color var(--micro) var(--settle); }
-    .is-setting .glyph {
+    .glyph { transition: transform 310ms var(--recoil), color var(--micro) var(--settle); }
+    .is-setting .glyph { animation: drop-letter var(--section) var(--glide) calc(var(--i) * var(--letter-beat)) backwards; }
+    .tech-section .is-setting .glyph { animation-name: stretch-letter; }
+    .contact-section .is-setting .glyph { animation-name: gather-letter; }
+    .intro-name .is-setting .glyph {
         animation: set-letter var(--component) var(--glide) calc(430ms + var(--i) * var(--step)) backwards;
     }
 }
 @keyframes set-letter {
     from { opacity: 0; transform: translateY(.2em) rotate(3deg); }
     65% { opacity: 1; transform: translateY(-.025em); }
+}
+@keyframes drop-letter {
+    from { clip-path: inset(0 0 100%); color: var(--pigment); transform: translateY(.68em) rotate(var(--lean)) scaleY(1.32); }
+    55% { clip-path: inset(-15%); color: var(--ink); transform: translateY(-.05em) scaleY(.94); }
+    to { clip-path: inset(-15%); color: var(--ink); transform: none; }
+}
+
+@keyframes stretch-letter {
+    from { opacity: 0; transform: translateY(.2em) scale(.82, .15); }
+    45% { opacity: 1; transform: translateY(-.04em) scale(.96, 1.12); }
+    75% { transform: scale(1.015, .97); }
+}
+@keyframes gather-letter {
+    from { opacity: 0; color: var(--pigment); transform: translateY(.45em) rotate(var(--lean)) scale(.82); }
+    60% { opacity: 1; transform: translateY(-.035em); }
+    to { color: var(--ink); transform: none; }
 }
 
 @media (forced-colors: active) {

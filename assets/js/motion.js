@@ -1,129 +1,160 @@
-// Enhancements only. Static HTML, native anchors and controls do not depend on this file.
+// Real section bounds drive the transitions. There is no virtual scroll distance
+// or hidden initial state: without this script, the page is already composed.
 (() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const compact = matchMedia("(max-width: 680px)");
+    const intro = document.querySelector(".intro-section");
     const cover = document.querySelector(".project-feature-media");
+    const statement = document.querySelector(".feature-statement");
+    const posters = [...document.querySelectorAll(".project-rail-media")];
+    const tools = document.querySelector(".technology-grid");
     const rail = document.querySelector(".timeline-list");
-    const nodes = [...rail.children];
-    const field = document.querySelector(".orbit-field");
-    const markerDot = document.createElement("span");
-    markerDot.className = "reading-point";
-    markerDot.setAttribute("aria-hidden", "true");
-    rail.append(markerDot);
-    const clamp = (t) => Math.max(0, Math.min(1, t));
-    let frame, observer, previousRead, previousCrop, previousRetreat;
+    const nodes = [...rail.querySelectorAll(".timeline-item")];
+    const dial = document.querySelector(".month-dial");
+    const year = dial.querySelector(".dial-year");
+    const dates = nodes.map(node => node.querySelector("time").dateTime.split("-"));
+    const marker = document.createElement("span");
+    marker.className = "reading-point";
+    marker.setAttribute("aria-hidden", "true");
+    rail.append(marker);
+    dial.querySelector(".dial-reel").append(...dates.map(([, month]) => {
+        const label = document.createElement("span");
+        label.textContent = month;
+        return label;
+    }));
 
-    // Opposite arcs of the open orbit in the favicon. Short pen strokes follow
-    // the same curves; batch them by ink density rather than animate individual marks.
-    function drawOrbit() {
-        const paths = new Map();
-        for (const side of [-1, 1]) {
-            for (let ring = 0; ring < 11; ring++) {
-                const radius = 380 + ring * 39;
-                for (let step = -13; step <= 13; step++) {
-                    const angle = step * .086 + ring * .037 + .035 * Math.sin(step + ring);
-                    const x = 720 + side * radius * Math.cos(angle);
-                    const y = 334 + side * (.61 * radius * Math.sin(angle) - 58);
-                    const edge = clamp((Math.abs(x - 720) - 280) / 130);
-                    const fade = clamp(Math.min(y, 660 - y) / 136);
-                    const light = .5 + .5 * Math.cos(angle * 4 - ring * .64);
-                    const depth = Math.round(5 * edge * fade * (.26 + .74 * light));
-                    if (!depth || x < -10 || x > 1450) continue;
-                    const ink = (ring + step) % 3 ? "graphite" : side < 0 ? "blue" : step < 0 ? "ochre" : "rose";
-                    const key = ink + ":" + depth;
-                    const tilt = angle + .36;
-                    const length = .18 * depth ** 2;
-                    const dx = length * Math.cos(tilt);
-                    const dy = length * Math.sin(tilt);
-                    const stroke = 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'l' + dx.toFixed(1) + ' ' + dy.toFixed(1);
-                    paths.set(key, (paths.get(key) || "") + stroke);
-                }
-            }
-        }
-        for (const [key, strokes] of paths) {
-            const [ink, depth] = key.split(":");
-            const path = document.createElementNS(field.namespaceURI, "path");
-            path.setAttribute("class", ink);
-            path.setAttribute("stroke-width", .75 + .15 * depth);
-            path.setAttribute("opacity", depth * (ink === "graphite" ? .09 : .15));
-            path.setAttribute("d", strokes);
-            field.append(path);
-        }
-    }
-    drawOrbit();
-
-    for (const group of document.querySelectorAll(".primary-nav, .project-rail-track, .technology-grid")) {
+    for (const group of document.querySelectorAll(".primary-nav, .project-rail-track, .technology-grid, .contact-socials")) {
         [...group.children].forEach((child, i) => child.style.setProperty("--i", i % 5));
+    }
+
+    const clamp = t => Math.max(0, Math.min(1, t));
+    let frame, entrance, departure, words, active;
+    // Keep whitespace in the text flow. The same node remains the accessible
+    // project description, including after a language switch.
+    function typeset() {
+        // Safari can drop spaces at visual line breaks between inline spans.
+        // Build the link name from the intact, translated text before splitting.
+        const card = statement.closest("a");
+        const labels = [card.querySelector("h3"), card.querySelector("time"), statement];
+        card.setAttribute("aria-label", labels.map(label => label.textContent).join(" · "));
+        const tokens = statement.textContent.match(/\p{Script=Han}|\s+|[^\s\p{Script=Han}]+/gu);
+        const pieces = tokens.map(token => {
+            if (!token.trim()) return token;
+            const span = document.createElement("span");
+            span.textContent = token;
+            return span;
+        });
+        statement.replaceChildren(...pieces);
+        words = [...statement.children];
+    }
+
+    function set(element, key, value) {
+        if (element.style.getPropertyValue(key) !== value) element.style.setProperty(key, value);
     }
 
     function update() {
         frame = null;
         if (reduced.matches) return;
-
-        // Read layout before writing styles. Use actual section bounds, not a virtual scroll distance.
-        const height = innerHeight;
-        const project = cover.getBoundingClientRect();
+        const h = innerHeight;
+        const heroHeight = intro.offsetHeight;
+        const retreat = clamp(scrollY / heroHeight);
+        const image = cover.getBoundingClientRect();
+        const copy = statement.getBoundingClientRect();
+        const media = posters.map(node => node.getBoundingClientRect());
+        const stack = tools.getBoundingClientRect();
         const line = rail.getBoundingClientRect();
-        const marker = height * .58;
-        const read = clamp((marker - line.top - 12) / (line.height - 12));
-        const updateLine = read !== previousRead || (read > 0 && read < 1);
-        const ahead = updateLine && nodes.map((node) => read === 0 || (read < 1 && node.getBoundingClientRect().top + 13 > marker));
-        const opening = clamp((height - project.top) / Math.min(project.height, height * .78));
-        const crop = (1 - opening) ** 2;
-        const retreat = clamp(scrollY / (height * .65));
+        const eye = h * .55;
+        const read = clamp((eye - line.top - 16) / (line.height - 16));
+        const index = read === 0 ? -1 : read === 1 ? nodes.length - 1 :
+            nodes.filter(node => node.getBoundingClientRect().top + 16 <= eye).length - 1;
 
-        if (retreat !== previousRetreat) {
-            field.style.transform = 'scale(' + (1 + retreat * .17) + ')';
-            field.style.opacity = 1 - retreat ** 2;
-            previousRetreat = retreat;
-        }
-        if (crop !== previousCrop) {
-            cover.style.setProperty("--crop", (crop * 5.5).toFixed(3) + "%");
-            cover.style.setProperty("--zoom", (1 + crop * .055).toFixed(4));
-            previousCrop = crop;
-        }
-        if (updateLine) {
-            rail.style.setProperty("--read", read.toFixed(4));
-            markerDot.style.setProperty("--point", read > 0 && read < 1 ? 1 : 0);
-            markerDot.style.setProperty("--cursor", (marker - line.top) + "px");
-            nodes.forEach((node, i) => node.classList.toggle("ahead", ahead[i]));
-            previousRead = read;
-        }
+        // Let the title hang behind the next sheet, rather than slowing the scroll.
+        intro.classList.toggle("receding", retreat > .09);
+        set(intro, "--sink", (retreat * heroHeight * .91).toFixed(1) + "px");
+        set(intro, "--shrink", (1 - .24 * retreat).toFixed(4));
+        set(intro, "--dissolve", (1 - retreat ** 2).toFixed(3));
+
+        const opening = clamp((h - image.top) / Math.min(h * .73, image.height * 1.2));
+        const crop = (1 - opening) ** 2;
+        set(cover, "--crop", (crop * 16).toFixed(2) + "%");
+        set(cover, "--zoom", (1 + crop * .19).toFixed(4));
+        const progress = clamp((h * .87 - copy.top) / (h * .28 + copy.height * .52));
+        words.forEach((word, i) => {
+            const ink = clamp((progress * (words.length + 1) - i) * .5);
+            set(word, "--fill", Math.round(56 + ink * 44) + "%");
+        });
+        media.forEach(({ top, height }, i) => {
+            const turn = .5 - clamp((h - top) / (h + height));
+            set(posters[i], "--turn", (turn * (i === 1 ? -28 : 34)).toFixed(2) + "deg");
+            set(posters[i], "--float", (turn * 25).toFixed(2) + "%");
+        });
+        const drift = .5 - clamp((h - stack.top) / (h + stack.height));
+        set(tools, "--drift", (drift * (compact.matches ? 12 : 7)).toFixed(2) + "vw");
+
+        set(rail, "--read", read.toFixed(4));
+        set(dial, "--read", read.toFixed(4));
+        set(marker, "--point", read > 0 && read < 1 ? "1" : "0");
+        if (read > 0 && read < 1) set(marker, "--cursor", (eye - line.top).toFixed(1) + "px");
+        if (active === index) return;
+        active = index;
+        set(dial, "--index", String(Math.max(0, index)));
+        year.textContent = dates[Math.max(0, index)][0];
+        nodes.forEach((node, i) => {
+            node.classList.toggle("current", i === index);
+            node.classList.toggle("ahead", i > index);
+        });
     }
 
     function schedule() {
         if (!reduced.matches) frame ??= requestAnimationFrame(update);
     }
 
+    const reveals = document.querySelectorAll("[data-reveal], .project-rail-body, .contact-socials, .month-dial");
     function configure() {
-        observer?.disconnect();
+        entrance?.disconnect();
+        departure?.disconnect();
+        dial.hidden = reduced.matches;
         if (reduced.matches) {
-            field.style.removeProperty("transform");
-            field.style.removeProperty("opacity");
-            previousRetreat = undefined;
+            intro.classList.remove("receding");
+            reveals.forEach(node => node.classList.remove("arrived", "current", "ahead"));
+            words.forEach(word => word.style.removeProperty("--fill"));
+            active = undefined;
             return;
         }
         if ("IntersectionObserver" in window) {
-            observer = new IntersectionObserver((entries) => {
+            // Reset off-screen, with room for a rotating sticker or a direction
+            // change. A moving edge must never restart its own entrance.
+            entrance = new IntersectionObserver(entries => {
                 for (const { target, isIntersecting } of entries) {
-                    if (!isIntersecting) continue;
-                    observer.unobserve(target);
+                    if (!isIntersecting || target.classList.contains("arrived")) continue;
                     target.classList.add("arrived");
+                    target.querySelector("[data-letters]")?.dispatchEvent(new Event("typeset"));
                 }
-            }, { rootMargin: "0px 0px -3% 0px" });
-            document.querySelectorAll("[data-reveal]:not(.arrived)").forEach((node) => observer.observe(node));
+            });
+            departure = new IntersectionObserver(entries => {
+                for (const entry of entries) {
+                    if (entry.isIntersecting || !entry.target.classList.contains("arrived")) continue;
+                    entry.target.classList.remove("arrived");
+                    entry.target.querySelector("[data-letters]")?.dispatchEvent(new Event("untypeset"));
+                }
+            }, { rootMargin: "120px 0px" });
+            reveals.forEach(node => {
+                entrance.observe(node);
+                departure.observe(node);
+            });
         }
         schedule();
     }
 
     window.addEventListener("pawvelle:language", () => {
+        typeset();
         schedule();
         if (reduced.matches) return;
-        // Animate only visible labels, never the entire document or sticky header.
-        const visible = [...document.querySelectorAll("[data-i18n], [data-lang-label]")].filter((label) => {
+        const visible = [...document.querySelectorAll("[data-i18n], [data-lang-label]")].filter(label => {
             const rect = label.getBoundingClientRect();
             return rect.bottom > 0 && rect.top < innerHeight && rect.height > 0;
         });
-        visible.forEach((label) => label.classList.add("language-change"));
+        visible.forEach(label => label.classList.add("language-change"));
     });
     document.addEventListener("animationend", ({ target, animationName }) => {
         if (animationName === "typeset") target.classList.remove("language-change");
@@ -134,5 +165,6 @@
     document.fonts?.ready.then(schedule);
     if ("ResizeObserver" in window) new ResizeObserver(schedule).observe(document.querySelector("main"));
     reduced.addEventListener("change", configure);
+    typeset();
     configure();
 })();

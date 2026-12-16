@@ -27,34 +27,64 @@ the same files work on GitHub Pages. The [archive](./legacy/) is independent.
 
 ### Motion system
 
-[Tokens and presets](./assets/css/motion.css) use two scales, with the compact
-values active through 680 px. The navigation collapses independently at 800 px.
+[Tokens and presets](./assets/css/motion.css) use two scales. The compact
+values apply through 680 px. The menu and timeline change layout at 800 px.
 
 | Level | Wide / compact | Use |
 | --- | --- | --- |
 | Micro | 190 / 190 ms | Button press, color and link feedback |
-| Component | 460 / 380 ms | Menu, language, timeline cards and arrows |
-| Section | 740 / 580 ms | Masked titles and image reveals |
-| Cinematic | 820 / 690 ms | Link orbit and closing signature |
+| Component | 460 / 380 ms | Menu, language, month reel and arrows |
+| Section | 740 / 580 ms | Letter masks, technology marks and supporting copy |
+| Cinematic | 820 / 690 ms | Poster entrances, dial, link orbit and closing signature |
 
-- **Opening:** keep the original 1100 ms signature wipe after 100 ms. The
-  role and button start at 760 / 930 ms. One 1000 ms page turn moves both
+Use the glide curve for reveals, settle for controls, exchange for the arrow
+and recoil for local letter and sticker feedback. A content beat is 68 / 54 ms,
+a short step 44 / 28 ms, and chapter letters are staggered by 31 / 23 ms.
+
+- **Signature.** Preserve the original 1100 ms wipe after 100 ms. The role
+  and button start at 760 / 930 ms. A single 1000 ms page turn moves both
   surfaces together. A native dialog form still works if the motion scripts
-  fail; without JavaScript the markup starts directly at the portfolio.
-- **Typography:** [lettering](./assets/js/lettering.js) measures the original
-  text, then overlays temporary, screen-reader-hidden glyphs for entry and
-  pointer or touch feedback. Moving across the name or contact title affects
-  the nearest glyphs only. The text node sets layout and retains kerning.
-- **Choreography:** use the glide curve for reveals, settle for responses and
-  exchange for the project arrow. Stagger content by 68 / 54 ms, letters and
-  tool marks by 44 / 28 ms. [Motion enhancement](./assets/js/motion.js) groups
-  the two arcs into SVG paths and reveals intersecting content once. Native
-  scroll drives the arcs, 5.5% project crop and timeline at 58% viewport height.
-  There is no render loop at rest or initial hidden state for page content.
-- **Fallbacks:** reduced motion retains the signature, removes the page turn,
-  and shows untransformed content, instant anchors and static text. Test this
-  preference both on load and during a transition. Pointer-only hover effects
-  do not intercept touch scrolling.
+  fail. Without JavaScript the markup starts directly at the portfolio.
+- **Field.** [Canvas 2D](./assets/js/field.js) samples a moving wave on a
+  golden-angle spiral. The focus follows the pointer with inertia. A local
+  displacement bends the strokes and a press sends them outwards. No bitmap,
+  WebGL, random emitter or scroll library. Cap the backing store at 2× and
+  3.8 MP, and target about 60 draws/s on wide screens, 30 on narrow ones.
+  Drawing stops behind the signature, off screen, on a hidden tab or when
+  paused. Reduced motion draws a still; forced colors omit the canvas.
+- **Type.** [Lettering](./assets/js/lettering.js) measures the actual lines of
+  Syne or Noto Sans SC. Temporary, screen-reader-hidden ink follows those
+  ranges. The original text stays selectable and sets the line length. Project
+  letters rise through a mask, the stack stretches and the closing line comes
+  together from its centre. Move or touch to lift individual letters.
+- **Scroll.** [Motion](./assets/js/motion.js) samples real bounds in a single
+  scheduled frame. The hero recedes under the pink sheet. Its cover opens from
+  a 16% inset while the project sentence inks in at reading height. Record,
+  print and monitor artwork tilt inside the three existing project covers.
+  Timeline progress follows a line 55% down the viewport; the desktop dial
+  derives its dates from the articles' `time` elements. Rows of technology
+  marks move in opposing directions. No pinned scroll path or wheel handling.
+- **Replay and fallback.** Intersection observers start entrances and reset
+  them 120 px beyond the viewport to avoid flicker at the edge. The page
+  defaults to fully visible text. Reduced motion removes entrance, scroll
+  and pointer effects, including if toggled during the opening. Large touch
+  targets and native hash links remain available without the motion scripts.
+
+The section palettes live on `data-plane` in [the layout](./assets/css/homepage.css).
+The header picks up the surface under its bottom edge. Keep the paper intro
+and reading area neutral. Petal is sampled from the featured project, ink
+separates the other work and closes the page, and iris frames the tool marks.
+Dark mode uses darker variants of the same surfaces.
+
+### Quick verification
+
+1. Open the root without a hash. Test Enter, Escape and the avatar home link.
+2. Move across the name, press on the field, pause it and switch languages.
+   Check that the play label changes too. Scroll away and return.
+3. Follow each navigation link, then scroll through the projects and timeline
+   slowly in both directions. Verify the dates, image edges and header color.
+4. Repeat in a narrow touch viewport, in dark mode, with reduced motion and
+   with scripts disabled. Check there is no horizontal overflow.
 
 ### Local assets
 

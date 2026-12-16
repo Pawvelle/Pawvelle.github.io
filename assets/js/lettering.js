@@ -1,11 +1,10 @@
-// Keep a single typeset text node. Only the entrance and interaction need separate glyphs;
-// measuring the live text preserves the original Syne kerning and Chinese metrics.
+// Typeset the word once. Temporary ink is positioned from the native text
+// ranges so the font, selection, line length and accessible name stay intact.
 (() => {
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-
+    const reduced = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
     function setup(word) {
-        let glyphs = [], frame, release, point;
-        let bounds, em, pageTop;
+        const gather = !!word.closest(".contact-section");
+        let glyphs = [], frame, release, point, em, bounds;
 
         function reset() {
             cancelAnimationFrame(frame);
@@ -21,10 +20,13 @@
             if (!text?.length || text.nodeType !== Node.TEXT_NODE || word.getClientRects().length !== 1) return;
             const range = document.createRange();
             bounds = word.getBoundingClientRect();
-            pageTop = bounds.top + window.scrollY;
-            em = parseFloat(getComputedStyle(word).fontSize);
+            // The cover shrinks as it recedes. Position the ink in local units.
+            const style = getComputedStyle(word);
+            const scale = bounds.width / parseFloat(style.width);
+            em = parseFloat(style.fontSize) * scale;
+            const line = parseFloat(style.lineHeight);
+            const count = [...text.data.trim().replace(/\s/g, "")].length;
             let offset = 0;
-            // Read the whole line before appending any of the decorative ink.
             for (const character of text.data) {
                 range.setStart(text, offset);
                 offset += character.length;
@@ -33,11 +35,15 @@
                 const rect = range.getBoundingClientRect();
                 const ink = document.createElement("span");
                 ink.className = "glyph";
-                ink.ariaHidden = "true";
+                ink.setAttribute("aria-hidden", "true");
                 ink.dataset.glyph = character;
-                ink.style.setProperty("--i", glyphs.length);
-                ink.style.left = (rect.left - bounds.left) + "px";
-                glyphs.push({ ink, x: rect.left + rect.width / 2 });
+                // Contact closes from the centre out; other titles read left to right.
+                const order = gather ? Math.abs(2 * glyphs.length - count + 1) : glyphs.length;
+                const row = Math.round((rect.top - bounds.top) / line);
+                ink.style.setProperty("--i", order);
+                ink.style.top = (row * line) + "px";
+                ink.style.left = (rect.left - bounds.left) / scale + "px";
+                glyphs.push({ ink, x: rect.left + rect.width / 2, y: (row + .5) * line });
             }
             word.append(...glyphs.map(({ ink }) => ink));
             word.classList.add("is-playing");
@@ -45,17 +51,16 @@
 
         function respond() {
             frame = null;
-            // Only the closest letters lift. Neighbours move aside just enough
-            // to make room, without changing the layout or the hit area.
-            const height = Math.min(1, Math.max(0, (point.pageY - pageTop) / bounds.height));
-            const lift = point.buttons ? .23 : .16;
-            for (const { ink, x } of glyphs) {
+            const py = point.clientY - word.getBoundingClientRect().top;
+            const lift = point.buttons ? .31 : .19;
+            for (const { ink, x, y: center } of glyphs) {
                 const dx = (point.clientX - x) / em;
-                const pressure = Math.exp(-10 * dx * dx);
-                const space = -dx * .19 * Math.exp(-2 * dx * dx);
-                const y = pressure * ((height - .5) * .16 - lift);
-                const angle = pressure * (dx * 32 - 6);
-                ink.style.transform = 'translate(' + space + 'em, ' + y + 'em) rotate(' + angle + 'deg) scale(' + (1 + pressure * .17) + ')';
+                const dy = (py - center) / em;
+                const pressure = Math.exp(-9 * dx * dx - 2.75 * dy * dy);
+                const space = -dx * .28 * Math.exp(-2 * dx * dx - 3 * dy * dy);
+                const y = pressure * (dy * .19 - lift);
+                const angle = pressure * (dx * 42 - 7);
+                ink.style.transform = 'translate(' + space + 'em, ' + y + 'em) rotate(' + angle + 'deg) scale(' + (1 + pressure * .22) + ')';
                 ink.style.setProperty("--pressure", (pressure * 100) + "%");
             }
         }
@@ -82,23 +87,31 @@
             release = setTimeout(reset, 520);
         }
 
-        // Begin on the actual page turn, not on load or on direct chapter visits.
+        function enter() {
+            if (reduced.matches) return;
+            reset();
+            measure();
+            if (!glyphs.length) return;
+            word.classList.add("is-setting");
+            glyphs.at(-1).ink.addEventListener("animationend", reset, { once: true });
+            // Restore the native line even if a stylesheet or animation is interrupted.
+            release = setTimeout(reset, 2000);
+        }
         if (word.closest(".intro-name")) {
-            document.getElementById("splash").addEventListener("animationstart", (event) => {
-                if (event.animationName !== "leave-sheet" || reduced.matches) return;
-                measure();
-                if (!glyphs.length) return;
-                word.classList.add("is-setting");
-                glyphs.at(-1).ink.addEventListener("animationend", reset, { once: true });
+            document.getElementById("splash").addEventListener("animationstart", event => {
+                if (event.animationName === "leave-sheet") enter();
             });
+        } else {
+            word.addEventListener("typeset", enter);
+            word.addEventListener("untypeset", reset);
         }
         word.addEventListener("pointermove", play);
         word.addEventListener("pointerdown", play);
-        word.addEventListener("pointerup", (event) => {
+        word.addEventListener("pointerup", event => {
             if (event.pointerType === "touch") release = setTimeout(settle, 115);
             else play(event);
         });
-        word.addEventListener("pointerleave", (event) => {
+        word.addEventListener("pointerleave", event => {
             if (event.pointerType !== "touch") settle();
         });
         word.addEventListener("pointercancel", reset);

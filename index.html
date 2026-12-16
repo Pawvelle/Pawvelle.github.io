@@ -35,6 +35,7 @@
             }
         })();
     </script>
+    <link rel="preload" href="assets/images/pawvelle-signature.png" as="image" fetchpriority="high">
     <link rel="preload" href="assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/css/homepage.css">
     <link rel="stylesheet" href="assets/css/motion.css">
@@ -97,7 +98,7 @@
 
         <main>
             <section class="intro-section" id="intro" tabindex="-1" aria-labelledby="name">
-                <svg class="orbit-field" aria-hidden="true" viewBox="0 0 1440 680" preserveAspectRatio="none"></svg>
+                <canvas class="orbit-field" aria-hidden="true"></canvas>
                 <div class="intro-copy">
                     <h1 class="intro-name" id="name"><span data-letters>Pawvelle</span></h1>
                     <p class="intro-role">
@@ -110,71 +111,98 @@
                         <a class="outline-button" href="#contact" data-i18n="intro.link.contact">Get in Touch</a>
                     </div>
                 </div>
+                <button class="field-toggle" hidden type="button" aria-label="Pause background motion" data-i18n-aria="motion.pause">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12"/><path d="M6 4l9 6-9 6z"/></svg>
+                </button>
             </section>
 
-            <section class="projects-section page-width" id="selected-work">
-                <h2 class="section-title" data-reveal data-i18n="selected.title">Selected Projects</h2>
-                <article class="project-feature">
-                    <a class="project-feature-card" href="https://github.com/Pawvelle/MineCompanion" target="_blank" rel="noopener">
-                        <picture class="project-feature-media">
-                            <source media="(prefers-color-scheme: dark)" srcset="assets/images/projects/minecompanion-dark.webp">
-                            <img class="project-cover" src="assets/images/projects/minecompanion-light.webp" alt="" width="1920" height="960" fetchpriority="high">
-                        </picture>
-                        <div class="project-feature-body" data-reveal>
-                            <h3 data-i18n="selected.1.title">MineCompanion</h3>
-                            <time class="project-meta" datetime="2026-12">2026.12</time>
-                            <p data-i18n="selected.1.desc">An AI companion and 3D building studio for Minecraft Java Edition.</p>
-                            <span class="project-link" aria-hidden="true">
-                                <svg class="orbit-ring" viewBox="0 0 52 52"><circle cx="26" cy="26" r="25" pathLength="1"/></svg>
-                                <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
-                            </span>
-                        </div>
-                    </a>
-                </article>
-
-                <div class="project-rail-track">
-                    <article class="project-rail-item" data-reveal>
-                        <div class="project-rail-card">
-                            <div class="project-rail-media project-rail-media--utavelle">
-                                <img src="assets/images/projects/utavelle-icon.svg" alt="" width="1800" height="1800" loading="lazy">
+            <section class="projects-section" id="selected-work">
+                <div class="feature-stage" data-plane="petal">
+                    <div class="page-width">
+                        <h2 class="section-title" data-reveal><span data-letters data-i18n="selected.title">Selected Projects</span></h2>
+                        <article class="project-feature">
+                            <a class="project-feature-card" href="https://github.com/Pawvelle/MineCompanion" target="_blank" rel="noopener">
+                                <picture class="project-feature-media">
+                                    <source media="(prefers-color-scheme: dark)" srcset="assets/images/projects/minecompanion-dark.webp">
+                                    <img class="project-cover" src="assets/images/projects/minecompanion-light.webp" alt="" width="1920" height="960" loading="lazy" fetchpriority="low">
+                                </picture>
+                                <div class="project-feature-body" data-reveal>
+                                    <h3 data-i18n="selected.1.title">MineCompanion</h3>
+                                    <time class="project-meta" datetime="2026-12">2026.12</time>
+                                    <p class="feature-statement" data-i18n="selected.1.desc">An AI companion and 3D building studio for Minecraft Java Edition.</p>
+                                    <span class="project-link" aria-hidden="true">
+                                        <svg class="orbit-ring" viewBox="0 0 52 52"><circle cx="26" cy="26" r="25" pathLength="1"/></svg>
+                                        <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+                                    </span>
+                                </div>
+                            </a>
+                        </article>
+                    </div>
+                </div>
+                <div class="project-gallery" data-plane="ink">
+                    <div class="project-rail-track page-width">
+                        <article class="project-rail-item" data-reveal>
+                            <div class="project-rail-card">
+                                <div class="project-rail-media project-rail-media--utavelle">
+                                    <div class="poster-art sleeve" aria-hidden="true">
+                                        <img src="assets/images/projects/utavelle-icon.svg" alt="" width="1800" height="1800" loading="lazy">
+                                    </div>
+                                </div>
+                                <div class="project-rail-body">
+                                    <h3 data-i18n="selected.2.title">Utavelle</h3>
+                                    <p class="project-meta" data-i18n="selected.2.meta">In Progress · 2026</p>
+                                    <p class="project-description" data-i18n="selected.2.desc">A browser-based lyric PV creation tool with beat synchronization, visual choreography, and local video export.</p>
+                                </div>
                             </div>
-                            <div class="project-rail-body">
-                                <h3 data-i18n="selected.2.title">Utavelle</h3>
-                                <p class="project-meta" data-i18n="selected.2.meta">In Progress · 2026</p>
-                                <p class="project-description" data-i18n="selected.2.desc">A browser-based lyric PV creation tool with beat synchronization, visual choreography, and local video export.</p>
+                        </article>
+                        <article class="project-rail-item" data-reveal>
+                            <div class="project-rail-card">
+                                <div class="project-rail-media project-rail-media--minesymphony">
+                                    <div class="poster-art print" aria-hidden="true">
+                                        <img src="assets/images/projects/minesymphony.webp" alt="" width="900" height="900" loading="lazy">
+                                    </div>
+                                </div>
+                                <div class="project-rail-body">
+                                    <h3 data-i18n="selected.3.title">MineSymphony</h3>
+                                    <p class="project-meta" data-i18n="selected.3.meta">In Progress · 2026</p>
+                                    <p class="project-description" data-i18n="selected.3.desc">A Minecraft multi-agent benchmark framework with unprivileged RGB policies, bounded message routing, and shared-world evaluation.</p>
+                                </div>
                             </div>
-                        </div>
-                    </article>
-                    <article class="project-rail-item" data-reveal>
-                        <div class="project-rail-card">
-                            <div class="project-rail-media project-rail-media--minesymphony">
-                                <img src="assets/images/projects/minesymphony.webp" alt="" width="900" height="900" loading="lazy">
-                            </div>
-                            <div class="project-rail-body">
-                                <h3 data-i18n="selected.3.title">MineSymphony</h3>
-                                <p class="project-meta" data-i18n="selected.3.meta">In Progress · 2026</p>
-                                <p class="project-description" data-i18n="selected.3.desc">A Minecraft multi-agent benchmark framework with unprivileged RGB policies, bounded message routing, and shared-world evaluation.</p>
-                            </div>
-                        </div>
-                    </article>
-                    <article class="project-rail-item" data-reveal>
-                        <a class="project-rail-card" href="https://github.com/Pawvelle/opengl-roly-punch-arena" target="_blank" rel="noopener">
-                            <div class="project-rail-media">
-                                <img src="assets/images/projects/rolypunch-arena-square.jpg" alt="" width="900" height="900" loading="lazy">
-                            </div>
-                            <div class="project-rail-body">
-                                <h3 data-i18n="selected.4.title">RolyPunch Arena</h3>
-                                <p class="project-meta">2026.06 <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></p>
-                                <p class="project-description" data-i18n="selected.4.desc">A 3D interactive scene built with C++ and OpenGL, featuring impact feedback, physical motion, and camera control.</p>
-                            </div>
-                        </a>
-                    </article>
+                        </article>
+                        <article class="project-rail-item" data-reveal>
+                            <a class="project-rail-card" href="https://github.com/Pawvelle/opengl-roly-punch-arena" target="_blank" rel="noopener">
+                                <div class="project-rail-media project-rail-media--rolypunch">
+                                    <div class="poster-art monitor" aria-hidden="true">
+                                        <img src="assets/images/projects/rolypunch-arena-square.jpg" alt="" width="900" height="900" loading="lazy">
+                                    </div>
+                                </div>
+                                <div class="project-rail-body">
+                                    <h3 data-i18n="selected.4.title">RolyPunch Arena</h3>
+                                    <p class="project-meta">2026.06 <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></p>
+                                    <p class="project-description" data-i18n="selected.4.desc">A 3D interactive scene built with C++ and OpenGL, featuring impact feedback, physical motion, and camera control.</p>
+                                </div>
+                            </a>
+                        </article>
+                    </div>
                 </div>
             </section>
 
             <section class="timeline-section" id="timeline">
                 <div class="page-width">
-                    <h2 class="section-title" data-reveal data-i18n="timeline.title">Timeline</h2>
+                    <div class="timeline-index">
+                        <h2 class="section-title" data-reveal><span data-letters data-i18n="timeline.title">Timeline</span></h2>
+                        <div class="month-dial" aria-hidden="true" hidden>
+                            <svg viewBox="0 0 320 320">
+                                <circle class="dial-ticks" cx="160" cy="160" r="142" pathLength="120" stroke-dasharray=".21 1.79"/>
+                                <circle class="dial-trace" cx="160" cy="160" r="142" pathLength="1"/>
+                                <circle class="dial-cursor" cx="160" cy="18" r="8"/>
+                            </svg>
+                            <div class="dial-date">
+                                <span class="dial-year"></span>
+                                <span class="dial-window"><span class="dial-reel"></span></span>
+                            </div>
+                        </div>
+                    </div>
                     <div class="timeline-list">
                         <article class="timeline-item" data-reveal>
                             <div class="timeline-card">
@@ -229,9 +257,9 @@
                 </div>
             </section>
 
-            <section class="tech-section section-band" id="tech-stack">
+            <section class="tech-section" id="tech-stack" data-plane="iris">
                 <div class="page-width">
-                    <h2 class="section-title" data-reveal data-i18n="stack.title">Tech Stack</h2>
+                    <h2 class="section-title" data-reveal><span data-letters data-i18n="stack.title">Tech Stack</span></h2>
                     <ul class="technology-grid">
                         <li data-reveal><img class="tech-logo" loading="lazy" src="assets/icons/marks/python.svg" alt="" width="96" height="96"><span>Python</span></li>
                         <li data-reveal><img class="tech-logo tech-logo--monochrome" loading="lazy" src="assets/icons/marks/java.svg" alt="" width="96" height="96"><span>Java</span></li>
@@ -247,7 +275,7 @@
                 </div>
             </section>
 
-            <section class="contact-section" id="contact">
+            <section class="contact-section" id="contact" data-plane="ink">
                 <h2 data-reveal><span data-letters data-i18n="contact.title">LET’S CONNECT</span></h2>
                 <p data-reveal data-i18n="contact.copy">Turning a few worthwhile ideas into things that can actually run.</p>
                 <div class="contact-actions" data-reveal>
@@ -274,7 +302,7 @@
             </section>
         </main>
 
-        <footer class="site-footer">
+        <footer class="site-footer" data-plane="ink">
             <div class="page-width footer-inner">
                 <a class="footer-profile" href="#intro">
                     <img src="assets/images/signature.webp" alt="Pawvelle" width="432" height="190" loading="lazy" data-reveal>
@@ -293,5 +321,6 @@
     <script src="assets/js/main.js"></script>
     <script src="assets/js/motion.js"></script>
     <script src="assets/js/lettering.js"></script>
+    <script src="assets/js/field.js"></script>
 </body>
 </html>
