@@ -87,13 +87,17 @@
     }
     .intro-motto > [data-letters]:nth-of-type(2) { --delay: calc(1.5 * var(--beat)); }
     .intro-motto > [data-letters]:nth-of-type(3) { --delay: calc(3 * var(--beat)); }
-    .last-word { --delay: calc(4 * var(--beat)); }
+    .intro-motto > [data-letters]:nth-of-type(4) { --delay: calc(4 * var(--beat)); }
     .motto-star {
         animation: bloom var(--section) var(--recoil) calc(7 * var(--beat)) backwards;
         transition: transform var(--component) var(--recoil);
     }
     .motto-star:is(:hover, :active) { transform: scale(1.09) rotate(36deg); }
-    .flourish path { animation: draw-mark var(--component) var(--glide) calc(8 * var(--beat)) backwards; }
+    .intro-caption { animation: rise var(--section) var(--glide) calc(5 * var(--beat)) backwards; }
+    .intro-caption strong::before {
+        transform: scaleX(var(--highlight, 1));
+        animation: mark-phrase var(--component) var(--glide) calc(8 * var(--beat)) backwards;
+    }
     .github-button:not(:focus-visible), .about-jump:not(:focus-visible) {
         animation: rise var(--section) var(--glide) calc(6 * var(--beat)) backwards;
     }
@@ -102,7 +106,29 @@
     .about-copy .about-hello.arrived { animation-name: cut; }
     .about-actions.arrived a { animation: rise var(--section) var(--glide) backwards; }
     .about-actions.arrived a + a { animation-delay: var(--beat); }
-    .photo-print { transform: rotate(var(--turn, 0deg)); }
+    /* Scroll sets the resting angle. Pointer tilt lives on a separate axis
+       so moving the page mid-hover doesn't interrupt the interaction. */
+    .photo-print {
+        rotate: calc(6deg + var(--turn, 0deg));
+        transition: transform var(--component) var(--glide), box-shadow var(--component) var(--settle);
+    }
+    .about-portrait.is-held .photo-print {
+        transform: translateY(-9px) rotateZ(-7deg) rotateX(var(--pitch)) rotateY(var(--yaw)) scale(1.045);
+        box-shadow: 0 26px 48px #1b2d5d35, 0 6px 10px #1b2d5d12;
+    }
+    .portrait { transition: transform var(--section) var(--glide); }
+    .photo-window::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 20%, #ffffff69 49%, transparent 78%);
+        transform: translateX(-90%);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform var(--section) var(--glide), opacity var(--component);
+    }
+    .about-portrait.is-held .portrait { transform: scale(1.07); }
+    .about-portrait.is-held .photo-window::after { opacity: .7; transform: translateX(var(--gleam)); }
     .about-portrait.arrived .photo-print { animation: set-photo var(--cinematic) var(--glide) backwards; }
     /* On a slow scroll the caption may arrive long after the top of the photo. */
     .signature-wordmark.arrived {
@@ -114,11 +140,10 @@
         transform: scale(var(--shrink, 1));
         opacity: var(--dissolve, 1);
     }
-    .flourish path { stroke-dasharray: 1; stroke-dashoffset: var(--erase, 0); }
     .bloom { transition: transform var(--component) var(--recoil); }
     .bloom .wink { transform-origin: 10px -5px; transition: transform var(--micro) var(--settle); }
-    .bloom:is(:hover, :active) { transform: rotate(26deg) scale(1.12); }
-    .bloom:is(:hover, :active) .wink { transform: rotate(90deg) scale(.55, 1.35); }
+    .is-held .bloom, .contact-section .bloom:is(:hover, :active) { transform: rotate(26deg) scale(1.12); }
+    .is-held .bloom .wink { transform: rotate(90deg) scale(.55, 1.35); }
     .arrived .sparkles path {
         transform-box: fill-box;
         transform-origin: center;
@@ -126,8 +151,14 @@
     }
     .arrived .sparkles path + path { animation-delay: calc(6 * var(--beat)); }
     .contact-section .arrived .bloom { animation: bloom var(--section) var(--recoil) backwards; }
-    .orbit-field { opacity: var(--dissolve, 1); }
+    .orbit-field, .pointer-field { opacity: var(--dissolve, 1); }
+    .pointer-field:not([hidden]) { animation: appear var(--section) var(--settle) calc(4 * var(--beat)) backwards; }
+    .pointer.tapping::after { animation: point var(--component) var(--glide); }
+    .pointer.tapping { animation: press var(--component) var(--settle); }
+    .pointer-field.paused, .pointer-field.paused .pointer, .pointer-field.paused .pointer::after { animation-play-state: paused; }
     .field-toggle:active { transform: scale(.93); }
+    .header-brand img { transition: transform var(--component) var(--recoil); }
+    .header-brand:is(:focus-visible, :active) img { transform: scale(1.12) rotate(-8deg); }
     .feature-stage h2 {
         transform-origin: left top;
         transform: scale(var(--unfold, 1));
@@ -188,6 +219,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .header-brand:hover img { transform: scale(1.12) rotate(-8deg); }
     .lang-toggle:hover svg { transform: rotate(-21deg); }
     .about-jump:hover .arrow, .about-actions a:hover .arrow { transform: translateY(3px); }
     .github-button:hover .arrow, .contact-actions a:hover .arrow, .project-rail-card:hover .arrow { transform: translate(2px, -2px); }
@@ -256,7 +288,13 @@
 }
 @keyframes typeset { from { opacity: .45; transform: translateY(4px); } }
 @keyframes bloom { from { transform: rotate(-55deg) scale(.1); opacity: 0; } }
-@keyframes draw-mark { from { stroke-dashoffset: 1; } }
+@keyframes mark-phrase { from { transform: scaleX(0); } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes press { 24% { scale: .9; } 65% { scale: 1.04; } }
+@keyframes point {
+    from { opacity: .95; scale: .1; }
+    to { opacity: 0; scale: 1.6; }
+}
 @keyframes exchange {
     48% { opacity: 0; transform: translate(75%, -75%); }
     49% { opacity: 0; transform: translate(-75%, 75%); }
@@ -303,6 +341,6 @@
 }
 
 @media (forced-colors: active) {
-    .orbit-field, .glyph { display: none; }
+    .orbit-field, .pointer-field, .glyph { display: none; }
     [data-letters].is-playing { color: CanvasText; }
 }

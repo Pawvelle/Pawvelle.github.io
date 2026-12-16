@@ -10,7 +10,7 @@
     <link rel="icon" href="assets/icons/favicon.svg?v=20260803-orbit-mono" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=20260803-orbit-mono">
     <link rel="manifest" href="site.webmanifest">
-    <link rel="preload" href="assets/fonts/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/google-sans-flex-caps.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/google-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/css/homepage.css">
     <link rel="stylesheet" href="assets/css/motion.css">
@@ -50,14 +50,10 @@
                 <canvas class="orbit-field" aria-hidden="true"></canvas>
                 <div class="intro-copy">
                     <h1 class="intro-motto" id="motto" lang="en" aria-label="dreaming, coding, and drifting ✧">
-                        <span data-letters>dreaming,</span> <br class="break-small">
-                        <span data-letters>coding,</span> <br class="break-wide">
-                        <span data-letters>and</span> <br class="break-small">
-                        <span class="last-word"><span data-letters>drifting</span>
-                            <svg class="flourish" viewBox="0 0 320 42" aria-hidden="true">
-                                <path pathLength="1" d="M8 33Q130 1 312 14"/>
-                            </svg>
-                        </span>
+                        <span data-letters>DREAMING,</span> <br class="break-small">
+                        <span data-letters>CODING,</span> <br class="break-wide">
+                        <span data-letters>AND</span> <br class="break-small">
+                        <span data-letters>DRIFTING</span>
                         <span class="motto-star" aria-hidden="true">
                             <svg viewBox="0 0 110 110">
                                 <path fill="currentColor" fill-rule="evenodd" d="M50 0C59 36 66 44 102 53C67 61 59 70 50 106C42 70 34 61 0 53C34 44 42 36 50 0ZM50 33Q45 47 31 53Q45 59 50 73Q56 59 70 53Q56 47 50 33Z"/>
@@ -65,6 +61,7 @@
                             </svg>
                         </span>
                     </h1>
+                    <p class="intro-caption"><span data-i18n="intro.build">I build</span> <strong data-i18n="intro.agents">AI agents</strong><span data-i18n="intro.explore"> and explore LLMs.</span></p>
                     <a class="solid-button github-button" href="https://github.com/Pawvelle" target="_blank" rel="noopener">
                         <img src="assets/icons/marks/github.svg" width="24" height="24" alt="">
                         <span data-i18n="intro.github">Visit my GitHub</span>
@@ -73,6 +70,11 @@
                     <a class="about-jump" href="#about" aria-label="Scroll to About Me" data-i18n-aria="aria.about">
                         <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
                     </a>
+                </div>
+                <div class="pointer-field" lang="en" aria-hidden="true" hidden>
+                    <span class="pointer pointer-dream">Dream</span>
+                    <span class="pointer pointer-code">Code</span>
+                    <span class="pointer pointer-drift">Drift</span>
                 </div>
                 <button class="field-toggle" hidden type="button" aria-label="Pause background motion" data-i18n-aria="motion.pause">
                     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12"/><path d="M6 4l9 6-9 6z"/></svg>
@@ -93,7 +95,9 @@
                     </div>
                     <div class="about-portrait" data-reveal>
                         <div class="photo-print">
-                            <img class="portrait" loading="lazy" src="assets/images/portrait.jpg" alt="" width="460" height="460">
+                            <div class="photo-window">
+                                <img class="portrait" loading="lazy" src="assets/images/portrait.jpg" alt="" width="460" height="460">
+                            </div>
                             <img class="signature-wordmark" loading="lazy" src="assets/images/signature.webp" alt="" width="432" height="190" data-reveal>
                             <svg class="bloom" viewBox="-52 -52 104 104" aria-hidden="true">
                                 <g id="floret">

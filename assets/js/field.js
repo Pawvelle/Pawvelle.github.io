@@ -1,184 +1,197 @@
-// A wave travels across an open spiral of short strokes. Their positions,
-// direction, length and pigment are sampled independently, in CSS pixels.
+// Three voices from the motto. The labels are real, non-interactive DOM; only
+// the paper dots are painted. One clock drives the pointers and their wakes.
 (() => {
     const canvas = document.querySelector(".orbit-field");
-    const hero = canvas.parentElement;
-    const toggle = hero.querySelector(".field-toggle");
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const contrast = matchMedia("(forced-colors: active)");
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-
-    let width, height, unit, spacing, points, palette;
-    let frame, last, phase = 0, retreat = 0;
-    let visible = false, paused = false;
-    const focus = { x: .5, y: .48, vx: 0, vy: 0 };
-    let pointer, pressure = 0, pulse = 0;
-    const clamp = n => Math.max(0, Math.min(1, n));
-    const ease = n => n * n * (3 - 2 * n);
-    const staticMode = () => reduced.matches || contrast.matches;
-
-    // A small lookup table makes the jade → blue → violet → rose → apricot wash
-    // continuous without allocating color strings for each stroke on every frame.
-    function mixInk() {
-        const stops = [[40, 152, 123], [76, 131, 255], [161, 107, 239], [253, 89, 83], [248, 157, 2]];
-        palette = Array.from({ length: 65 }, (_, i) => {
-            const index = Math.min(3, i >> 4);
-            const t = i / 16 - index;
-            return "rgb(" + stops[index].map((c, j) => Math.round(c + t * (stops[index + 1][j] - c))).join(",") + ")";
+    const hero = canvas.parentElement;
+    const copy = hero.querySelector(".intro-copy");
+    const motto = copy.querySelector("h1");
+    const caption = copy.querySelector(".intro-caption");
+    const button = copy.querySelector(".github-button");
+    const layer = hero.querySelector(".pointer-field");
+    const toggle = hero.querySelector(".field-toggle");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
+    const cursors = [...layer.children].map(node => {
+        node.addEventListener("animationend", event => {
+            if (event.animationName === "press") node.classList.remove("tapping");
         });
-    }
+        return { node, color: getComputedStyle(node).getPropertyValue("--tag") };
+    });
+    const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+    const ease = n => n * n * (3 - 2 * n);
+    let width, height, gap, compact, titleBottom;
+    let frame, last, clock = 0, visible = false, paused = false;
+    let pointer, press;
 
-    function sizeField() {
+    // Keep resting positions in the margins, using the actual text and button
+    // boxes. Offsets ignore entrance and scroll transforms, so routes are stable.
+    function layout() {
         width = canvas.clientWidth;
         height = canvas.clientHeight;
         if (!width || !height) return;
-        // Bound both the backing store and the number of points on large displays.
+        compact = width <= 680;
+        const top = copy.offsetTop;
+        titleBottom = top + motto.offsetHeight;
+        const action = top + button.offsetTop;
+        const below = action + button.offsetHeight;
+        const x = n => n * width;
+        const upper = top - (compact ? 49 : 44);
+        const lower = titleBottom + 46;
+        const under = compact && height - below >= 130;
+        const routes = [
+            [[x(.13), upper], [x(.31), upper - 16], [x(.21), upper - 4]],
+            [[x(.88), lower], [x(.77), action + 16], [x(.9), action + 44]],
+            [[x(.16), action + 29], [x(.09), lower], [x(.25), below - 5]]
+        ];
+        if (under) {
+            routes[0] = [[x(.19), upper], [x(.43), upper - 36], [x(.28), upper - 17]];
+            routes[1] = [[x(.79), below + 39], [x(.72), below + 59], [x(.82), below + 38]];
+            routes[2] = [[x(.19), below + 59], [x(.24), below + 36], [x(.13), below + 47]];
+        }
+        // In landscape, rest beside the wider of the two text blocks,
+        // never on top of the caption, the button or the pause control.
+        const pad = compact ? 35 : 51;
+        const side = (width - Math.max(button.offsetWidth, caption.offsetWidth)) / 2 - pad - 6;
+        const limit = height - (compact ? 90 : 112);
+        cursors.forEach((cursor, i) => {
+            const beside = i !== 0 && !under;
+            cursor.node.hidden = i === 0 ? top < (compact ? 40 : 43) : beside && (side < pad || limit < titleBottom + 23);
+            const minX = beside && i === 1 ? width - side : pad;
+            const maxX = beside && i === 2 ? side : width - pad;
+            cursor.path = routes[i].map(([x, y]) => [clamp(x, minX, maxX), clamp(y, 19, limit)]);
+            [cursor.x, cursor.y] = cursor.path[0];
+        });
+
+        gap = clamp(Math.round(width / 16), compact ? 42 : 56, 80);
         const dpr = Math.min(devicePixelRatio, 2, Math.sqrt(3800000 / (width * height)));
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.lineCap = "round";
-        unit = Math.min(Math.max(width, height * .73), height * 1.4);
-        spacing = Math.max(26, Math.sqrt(width * height / 770));
-        // Golden-angle sampling keeps the dashes evenly spaced without rows or
-        // random clumps. A small deterministic jitter breaks the visible spokes.
-        points = [];
-        const radius = Math.hypot(width / 2, height / 2) + spacing * 2;
-        const count = Math.PI * (radius / spacing) ** 2;
-        for (let i = 0; i < count; i++) {
-            const angle = i * 2.399963;
-            const r = Math.sqrt(i / Math.PI) * spacing;
-            const x = width / 2 + r * Math.cos(angle) + .23 * spacing * Math.sin(i * 37);
-            const y = height / 2 + r * Math.sin(angle) + .23 * spacing * Math.cos(i * 23);
-            if (x < -3 * spacing || x > width + 3 * spacing || y < -3 * spacing || y > height + 3 * spacing) continue;
-            points.push({ x, y, depth: .84 + .16 * Math.sin(7 * i) });
+        pointer = press = null;
+        sync();
+    }
+
+    function move(cursor, i, dt, follow) {
+        const { node, path } = cursor;
+        if (node.hidden) return;
+        // Glide, point, wait. Offset the three clocks rather than moving
+        // every label along the same path or pointing all at once.
+        const position = (clock + i * 1.13) / (3.7 + .22 * i);
+        const step = Math.floor(position);
+        const t = ease(clamp((position - step - .42) * 1.8, 0, 1));
+        const from = path[step % path.length], to = path[(step + 1) % path.length];
+        let x = from[0] + (to[0] - from[0]) * t;
+        let y = from[1] + (to[1] - from[1]) * t;
+        if (follow) {
+            const center = clamp(pointer.x, 130, width - 130);
+            const lead = clamp(pointer.y, 86, titleBottom - 42);
+            x += (center + (i === 1 ? 82 : -74) - x) * follow;
+            y += (lead + [-60, 26, 62][i] - y) * follow;
         }
-        invalidate();
+        // Faster leader, two softer followers. Exponential damping is
+        // independent of the frame rate; the cursor itself stays native.
+        const catchUp = 1 - Math.exp(-dt * (10 - i * 2.25));
+        cursor.x += (x - cursor.x) * catchUp;
+        cursor.y += (y - cursor.y) * catchUp;
+        node.style.transform = "translate3d(" + cursor.x.toFixed(1) + "px," + cursor.y.toFixed(1) + "px,0)";
+        if (step !== cursor.step && step && !follow) node.classList.add("tapping");
+        cursor.step = step;
+        cursor.tipX = cursor.x + (i === 1 ? -1 : 1) * (compact ? 36 : 48);
+        cursor.tipY = cursor.y + (i ? -1 : 1) * (compact ? 27 : 35);
     }
 
     function draw() {
         ctx.clearRect(0, 0, width, height);
-        const t = phase;
-        const fx = focus.x * width, fy = focus.y * height;
-        const size = Math.min(1.14, Math.max(.68, spacing / 36));
-        const wave = .355 + .054 * Math.sin(t * 1.43);
-        const twist = .11 * Math.cos(.72 * t);
-        const clearWidth = Math.min(.42 * width, 630);
-        const clearHeight = Math.min(height * .32, 272);
-        const action = pointer && pressure > .01;
-        for (const point of points) {
-            const dx = point.x - fx, dy = point.y - fy;
-            const distance = Math.sqrt(dx * dx + dy * dy) + .01;
-            const u = dx / distance, v = dy / distance;
-            const radius = distance / unit;
-            const fold = Math.sin(11 * radius - t * 2.2 + 2 * v + .8 * u);
-            const offset = radius - wave - .07 * fold - .045 * (u * u - v * v);
-            const swell = Math.exp(-offset * offset * 24);
-            const pigment = Math.sin(2.4 * u + 2.9 * v + 3.8 * radius + .86 * t + .49 * fold);
-            const flow = spacing * (fold * .62 + .89 * swell + retreat * 1.6) * point.depth;
-            const cross = spacing * (.5 * Math.sin(t * 1.3 + dy / unit * 9) + .49 * v * fold);
-            let x = point.x + flow * u - cross * v;
-            let y = point.y + flow * v + cross * u;
-            let bend = twist + .15 * fold;
-            let wake = 0;
-            if (action) {
-                const a = x - pointer.x * width, b = y - pointer.y * height;
-                const d = Math.sqrt(a * a + b * b) / spacing;
-                wake = pressure * Math.exp(-d * d / 22);
-                const push = wake * (1.25 + pulse * 1.8);
-                x += a * push - b * wake * .46;
-                y += b * push + a * wake * .46;
-                bend += wake * 1.4;
+        const radius = compact ? 1.08 : 1.4;
+        const range = gap * gap * 3;
+        const age = pointer ? clock - pointer.time : Infinity;
+        const pulse = press ? clock - press.time : Infinity;
+        for (let y = (height / 2) % gap; y < height; y += gap) {
+            for (let x = (width / 2) % gap; x < width; x += gap) {
+                let dx = 0, dy = 0, strength = 0, color;
+                if (!reduced.matches) {
+                    for (const cursor of cursors) {
+                        if (cursor.node.hidden) continue;
+                        const u = x - cursor.tipX, v = y - cursor.tipY;
+                        const influence = 1 - (u * u + v * v) / range;
+                        if (influence <= 0) continue;
+                        const push = influence * influence;
+                        dx += u * push * .26;
+                        dy += v * push * .26;
+                        if (push > strength) { strength = push; color = cursor.color; }
+                    }
+                    if (age < 2) {
+                        const u = x - pointer.x, v = y - pointer.y;
+                        const d = Math.hypot(u, v);
+                        const push = .43 * Math.max(0, 1 - d / (gap * 2)) ** 2 * (1 - age / 2);
+                        dx += u * push;
+                        dy += v * push;
+                    }
+                    if (pulse < 1) {
+                        const u = x - press.x, v = y - press.y;
+                        const d = Math.hypot(u, v);
+                        const ripple = Math.max(0, 1 - Math.abs(d / gap - pulse * 4)) * Math.max(0, 1 - pulse);
+                        const offset = ripple * 14 / (d + 1);
+                        dx += u * offset;
+                        dy += v * offset;
+                    }
+                }
+                ctx.fillStyle = color || "#17151b";
+                ctx.globalAlpha = .15 + .72 * strength;
+                ctx.beginPath();
+                ctx.arc(x + dx, y + dy, radius + strength * 1.15, 0, Math.PI * 2);
+                ctx.fill();
             }
-            if (x < -8 || x > width + 8 || y < -8 || y > height + 8) continue;
-
-            // A soft quiet zone protects the type. The waves continue through
-            // it rather than stopping at a visible rectangular mask.
-            const edgeX = Math.abs(x - width / 2) / clearWidth;
-            const edgeY = Math.abs(y - height * .48) / clearHeight;
-            const clearance = ease(clamp((Math.sqrt(edgeX * edgeX + edgeY * edgeY) - .58) * 1.62));
-            const power = (.075 + .85 * swell + .14 * fold + .50 * wake) * point.depth;
-            const weight = clamp(power * (.16 + .84 * clearance));
-            if (weight < .08) continue;
-            const len = size * (weight * weight * 3.14 + .18);
-            const ax = (u - v * bend) * len, ay = (v + u * bend) * len;
-            ctx.globalAlpha = Math.min(1, weight * 1.64);
-            ctx.strokeStyle = palette[Math.round(32 + 32 * pigment)];
-            ctx.lineWidth = size * (.28 + 1.9 * weight);
-            ctx.beginPath();
-            ctx.moveTo(x - ax, y - ay);
-            ctx.lineTo(x + ax, y + ay);
-            ctx.stroke();
         }
     }
 
     function tick(now) {
         frame = null;
         const dt = last ? Math.min(.05, (now - last) / 1000) : 0;
-        const running = !paused && !staticMode();
-        if (running && last && dt < 1 / (width < 700 ? 33 : 65)) {
+        if (last && dt < 1 / (compact ? 33 : 65)) {
             frame = requestAnimationFrame(tick);
             return;
         }
         last = now;
-        if (running) {
-            phase += dt;
-            // Let a touch decay after release. A mouse can hold the lens in place.
-            pressure += ((pointer?.down ? 1 : 0) - pressure) * (1 - Math.exp(-dt * 5));
-            pulse *= Math.exp(-dt * 3.3);
-            const targetX = .5 + Math.sin(phase * 1.06) * .22 * (1 - pressure) + (pointer ? (pointer.x - .5) * pressure * .85 : 0);
-            const targetY = .48 + Math.cos(phase * .87) * .14 * (1 - pressure) + (pointer ? (pointer.y - .48) * pressure * .86 : 0);
-            const drag = Math.exp(-dt * 9);
-            focus.vx = (focus.vx + (targetX - focus.x) * 57 * dt) * drag;
-            focus.vy = (focus.vy + (targetY - focus.y) * 57 * dt) * drag;
-            focus.x += focus.vx * dt;
-            focus.y += focus.vy * dt;
-            retreat = Math.min(1, window.scrollY / height);
-        }
+        clock += dt;
+        const follow = pointer && !compact && height > 480
+            ? ease(clamp((2.25 - clock + pointer.time) / .95, 0, 1)) : 0;
+        if (!reduced.matches) cursors.forEach((cursor, i) => move(cursor, i, dt, follow));
         draw();
-        if (running) frame = requestAnimationFrame(tick);
-    }
-
-    function invalidate() {
-        if (!visible || document.hidden || contrast.matches || !points) return;
-        frame ??= requestAnimationFrame(tick);
+        if (!paused && !reduced.matches) frame = requestAnimationFrame(tick);
     }
 
     function sync() {
         cancelAnimationFrame(frame);
         frame = last = null;
-        toggle.hidden = staticMode();
-        if (staticMode()) {
-            pointer = null;
-            pressure = pulse = retreat = 0;
-        }
-        invalidate();
+        toggle.hidden = layer.hidden = reduced.matches;
+        if (reduced.matches) pointer = press = null;
+        if (visible && !document.hidden && width) frame = requestAnimationFrame(tick);
     }
 
     function aim(event) {
-        if (paused || staticMode() || event.target.closest("button")) return;
+        if (paused || reduced.matches || event.target.closest("a, button")) return;
         const box = canvas.getBoundingClientRect();
-        pointer = { x: (event.clientX - box.left) / width, y: (event.clientY - box.top) / height, down: true };
-        if (event.type === "pointerdown") pulse = 1;
+        pointer = { x: event.clientX - box.left, y: event.clientY - box.top, time: clock };
+        if (event.type === "pointerdown") {
+            press = pointer;
+            cursors.forEach(({ node }) => node.classList.add("tapping"));
+        }
     }
-    function release() { if (pointer) pointer.down = false; }
     hero.addEventListener("pointermove", aim, { passive: true });
     hero.addEventListener("pointerdown", aim, { passive: true });
-    hero.addEventListener("pointerleave", release);
-    hero.addEventListener("pointercancel", release);
-    hero.addEventListener("pointerup", event => { if (event.pointerType !== "mouse") release(); });
+    hero.addEventListener("pointerleave", () => { pointer = null; });
     toggle.addEventListener("click", () => {
         paused = !paused;
+        layer.classList.toggle("paused", paused);
         toggle.classList.toggle("is-paused", paused);
         toggle.dataset.i18nAria = paused ? "motion.play" : "motion.pause";
         toggle.setAttribute("aria-label", I18N[currentLang][toggle.dataset.i18nAria]);
-        release();
         sync();
     });
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", sync);
-    contrast.addEventListener("change", sync);
     if ("IntersectionObserver" in window) {
         new IntersectionObserver(([entry]) => {
             visible = entry.isIntersecting;
@@ -186,13 +199,11 @@
         }).observe(hero);
     } else {
         visible = true;
-        window.addEventListener("scroll", () => {
-            if (visible !== (scrollY < height)) { visible = !visible; sync(); }
-        }, { passive: true });
     }
-    mixInk();
-    sizeField();
-    if ("ResizeObserver" in window) new ResizeObserver(sizeField).observe(canvas);
-    else window.addEventListener("resize", sizeField);
-    sync();
+    layout();
+    if ("ResizeObserver" in window) {
+        const observer = new ResizeObserver(layout);
+        observer.observe(canvas);
+        observer.observe(copy);
+    } else window.addEventListener("resize", layout);
 })();

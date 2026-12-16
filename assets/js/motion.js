@@ -76,7 +76,7 @@
         // never travel down into the next heading, even on short screens.
         set(intro, "--shrink", (1 - .32 * retreat).toFixed(4));
         set(intro, "--dissolve", (1 - clamp(retreat / .81) ** 2).toFixed(3));
-        set(intro, "--erase", clamp(retreat * 2).toFixed(3));
+        set(intro, "--highlight", (1 - clamp(retreat * 2)).toFixed(3));
 
         // Read the stable frame, not its rotating child.
         const tilt = .5 - clamp((h - photo.top) / (h + photo.height));
@@ -118,6 +118,49 @@
 
     function schedule() {
         if (!reduced.matches) frame ??= requestAnimationFrame(update);
+    }
+
+    // Track the stationary sleeve, never the moving edges of the print.
+    // A tap gets the same lift and glint without hijacking touch scrolling.
+    function setupPortrait() {
+        const hover = matchMedia("(any-hover: hover)");
+        let pending, point, release;
+        function paint() {
+            pending = null;
+            const box = portrait.getBoundingClientRect();
+            const x = clamp((point.clientX - box.left) / box.width) * 2 - 1;
+            const y = clamp((point.clientY - box.top) / box.height) * 2 - 1;
+            set(portrait, "--pitch", (-y * 8).toFixed(2) + "deg");
+            set(portrait, "--yaw", (x * 10).toFixed(2) + "deg");
+            set(portrait, "--gleam", (x * 48).toFixed(1) + "%");
+            portrait.classList.add("is-held");
+        }
+        function follow(event) {
+            if (reduced.matches) return;
+            // A tap can leave a synthetic mouse over the photo while scrolling.
+            if (event.pointerType === "mouse" && !hover.matches) return;
+            clearTimeout(release);
+            point = event;
+            pending ??= requestAnimationFrame(paint);
+        }
+        function rest() {
+            clearTimeout(release);
+            cancelAnimationFrame(pending);
+            pending = null;
+            portrait.classList.remove("is-held");
+        }
+        portrait.addEventListener("pointerenter", follow);
+        portrait.addEventListener("pointermove", follow);
+        portrait.addEventListener("pointerdown", follow);
+        portrait.addEventListener("pointerup", event => {
+            if (event.pointerType !== "mouse") release = setTimeout(rest, 780);
+        });
+        portrait.addEventListener("pointerleave", event => {
+            if (event.pointerType === "mouse") rest();
+        });
+        portrait.addEventListener("pointercancel", rest);
+        reduced.addEventListener("change", rest);
+        window.addEventListener("blur", rest);
     }
 
     const reveals = document.querySelectorAll("[data-reveal], .project-rail-body, .contact-socials, .month-dial");
@@ -180,6 +223,7 @@
     document.fonts?.ready.then(schedule);
     if ("ResizeObserver" in window) new ResizeObserver(schedule).observe(document.querySelector("main"));
     reduced.addEventListener("change", configure);
+    setupPortrait();
     typeset();
     configure();
 })();

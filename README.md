@@ -24,8 +24,9 @@ the same files work on GitHub Pages. The [archive](./legacy/) is independent.
   The [navigation avatar](./assets/images/avatar.webp) and
   [larger portrait](./assets/images/portrait.jpg) are local copies of the same
   [GitHub avatar](https://github.com/Pawvelle). The motto stays in its
-  original English in both languages. Update its words and accessible label
-  together if the profile bio changes; the prepared line breaks are visual.
+  original English in both languages. Its display is uppercase; the accessible
+  label retains the GitHub casing. Update both if the profile bio changes.
+  The smaller introduction beneath it is bilingual.
   The short introduction uses the profile README and the portfolio's degree
   description. No GitHub requests are made on page load.
 
@@ -45,20 +46,25 @@ Use the glide curve for reveals, settle for controls, exchange for the arrow
 and recoil for local letter and sticker feedback. A content beat is 68 / 54 ms,
 a short step 44 / 28 ms, and chapter letters are staggered by 31 / 23 ms.
 
-- **Motto → About.** Four words rise through masks in reading order. The star
-  turns into position and the stroke under “drifting” draws on. These CSS
-  keyframes run without a script. Headline lines are set by viewport shape,
-  not horizontal stretching. The photo rotates with the scroll position of
-  its untransformed wrapper. The original 1100 ms signature wipe now starts
-  three beats after the caption itself enters the viewport, not when the top
-  of the photo appears. Without observers it is already signed.
-- **Field.** [Canvas 2D](./assets/js/field.js) samples a moving wave on a
-  golden-angle spiral. The focus follows the pointer with inertia. A local
-  displacement bends the strokes and a press sends them outwards. No bitmap,
-  WebGL, random emitter or scroll library. Cap the backing store at 2× and
-  3.8 MP, and target about 60 draws/s on wide screens, 30 on narrow ones.
-  Drawing stops off screen, on a hidden tab or when
-  paused. Reduced motion draws a still; forced colors omit the canvas.
+- **Motto → About.** The four words rise through masks, followed by the star,
+  a highlighted phrase, the GitHub link and the chevron. The entrance uses
+  CSS only. A wide screen gets two lines, portrait and squarer screens three.
+  The font's width axis keeps the capitals tall without scaling the text.
+- **Pointers.** [One clock](./assets/js/field.js) moves three decorative DOM
+  cursors and draws their effect on a regular Canvas 2D dot grid. Dream, Code
+  and Drift take turns gliding, pointing and resting. On wide screens they
+  follow the pointer with different response times. A press sends a ripple
+  from the contact point. The resting paths use the measured title, caption
+  and button, dropping the top cursor in short windows. The backing store
+  is capped at 2× and 3.8 MP; target 60 draws/s on wide screens, 30 on narrow
+  ones. Drawing stops off screen, on hidden tabs or when paused. Reduced
+  motion keeps static dots and no cursors. Forced colors omit both.
+- **Signed photo.** Scrolling sets the print's resting angle. Hover tilts it
+  around two other axes, moves the reflection and zooms the photograph within
+  its frame. Read coordinates from the stationary wrapper, not the tilting
+  image. A tap holds the effect for 780 ms. The 1100 ms signature wipe starts
+  three beats after the signature itself enters the viewport. Without
+  observers it is already signed.
 - **Type.** [Lettering](./assets/js/lettering.js) measures the actual lines of
   Google Sans Flex, Google Sans or Noto Sans SC. Temporary, screen-reader-hidden ink follows those
   ranges. The original text stays selectable and sets the line length. Project
@@ -67,8 +73,8 @@ a short step 44 / 28 ms, and chapter letters are staggered by 31 / 23 ms.
   row has a lower lift limit so it cannot hit the first. The flower, marker
   strokes and sparkles are inline SVGs, not part of the font or a bitmap.
 - **Scroll.** [Motion](./assets/js/motion.js) samples real bounds in a single
-  scheduled frame. The hero shrinks towards its lower edge while the yellow
-  underline retracts. After About, the project title opens from its top left.
+  scheduled frame. The hero shrinks towards its lower edge while the mint
+  highlight retracts. After About, the project title opens from its top left.
   These transforms only shrink their boxes. The project cover opens from
   a 16% inset while the project sentence inks in at reading height. Record,
   print and monitor artwork tilt inside the three existing project covers.
@@ -102,7 +108,8 @@ rotated labels during the entrance, not just after the animation settles.
    the avatar. Test the GitHub destination, About chevron, skip link and
    avatar home link. Verify the mobile menu closes on Escape.
 2. Move across the motto, press on the field, pause it and switch languages.
-   Check that the play label changes too. Scroll away and return.
+   Check that the play label changes too. Scroll away and return. Move across
+   the signed photo, leave it, then tap it on a phone: it should settle back.
 3. Follow each navigation link, then scroll through the projects and timeline
    slowly in both directions. Verify the dates, image edges and header color.
 4. Hold a letter on each row of Selected Projects, then on Tech Stack. Check
@@ -114,8 +121,8 @@ rotated labels during the entrance, not just after the animation settles.
 ### Local assets
 
 The [fonts](./assets/fonts/) are local WOFF2 subsets licensed under the
-adjacent SIL OFL licenses. [Google Sans Flex](https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@144,500..800&display=swap)
-uses the Latin display cut at optical size 144. [Google Sans](https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&display=swap)
+adjacent SIL OFL licenses. [Google Sans Flex](https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght@144,70..110,660&display=swap&text=ABCDEFGHIJKLMNOPQRSTUVWXYZ%2C.%20!%3F)
+uses the uppercase Latin display cut at optical size 144. [Google Sans](https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&display=swap)
 covers Latin interface text and the remaining headings at weights 400–700.
 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc)
 covers Chinese. When adding Chinese copy, regenerate

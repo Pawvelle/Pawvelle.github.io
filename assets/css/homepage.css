@@ -1,9 +1,17 @@
-/* The display cut is fixed at optical size 144; only weight varies. */
+/* Use the display face's native width axis rather than stretching the letters. */
 @font-face {
     font-family: "Google Sans Flex";
-    src: url("../fonts/google-sans-flex-latin.woff2") format("woff2");
-    font-weight: 500 800;
+    src: url("../fonts/google-sans-flex-caps.woff2") format("woff2");
+    font-weight: 660;
+    font-stretch: 70% 110%;
     font-display: swap;
+}
+
+@font-face {
+    font-family: "Motto Fallback";
+    src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Liberation Sans Bold");
+    font-weight: 660;
+    size-adjust: 78%;
 }
 
 @font-face {
@@ -236,7 +244,7 @@ main :is(.solid-button, .outline-button) {
 .intro-section {
     --arc: clamp(36px, 6.5svh, 94px);
     min-height: calc(100svh - var(--header-height));
-    padding: clamp(24px, 6svh, 92px) 0 calc(40px + var(--arc));
+    padding: clamp(28px, 5svh, 84px) 0 calc(24px + var(--arc));
     overflow: hidden;
 }
 /* This is an actual edge of the following sheet, never an overlay on text. */
@@ -250,14 +258,55 @@ main :is(.solid-button, .outline-button) {
     pointer-events: none;
 }
 .intro-section:focus { outline: none; }
-.orbit-field {
+.orbit-field, .pointer-field {
     position: absolute;
     inset: 0;
-    z-index: -1;
     width: 100%;
     height: 100%;
     pointer-events: none;
 }
+.orbit-field { z-index: -1; }
+.pointer-field {
+    --pointer-size: 27px;
+    user-select: none;
+}
+.pointer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: .44em 1em;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.12;
+    border-radius: 2em;
+    background: var(--tag);
+    box-shadow: 0 2px 6px #20172810;
+    translate: -50% -50%;
+}
+.pointer-dream { --tag: #ff8bbe; }
+.pointer-code { --tag: #ffcf32; }
+.pointer-drift { --tag: #b8a6ff; }
+.pointer::before, .pointer::after {
+    position: absolute;
+    content: "";
+    width: var(--pointer-size);
+    height: var(--pointer-size);
+    bottom: calc(100% - 3px);
+    right: calc(100% - 7px);
+}
+.pointer::before {
+    background: url("../icons/pointer.svg") center / contain no-repeat;
+    filter: drop-shadow(0 1px 1px #17151b15);
+}
+.pointer-dream::before, .pointer-drift::before {
+    right: auto;
+    left: calc(100% - 7px);
+    scale: -1 1;
+}
+.pointer-dream::before { bottom: auto; top: calc(100% - 3px); scale: -1 -1; }
+.pointer::after { border: 2px solid var(--tag); border-radius: 50%; opacity: 0; translate: -42% -42%; }
+.pointer-dream::after, .pointer-drift::after { right: auto; left: calc(100% - 7px); translate: 42% -42%; }
+.pointer-dream::after { bottom: auto; top: calc(100% - 3px); translate: 42% 42%; }
 .field-toggle {
     position: absolute;
     right: max(var(--gutter), (100% - 1280px) / 2);
@@ -273,41 +322,59 @@ main :is(.solid-button, .outline-button) {
 .field-toggle:not(.is-paused) path + path, .field-toggle.is-paused path:first-child { display: none; }
 .field-toggle:hover { background: var(--surface); }
 .intro-copy {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     width: 100%;
 }
-/* Keep each word intact. The two desktop lines become three on portrait screens. */
+/* Keep the original words intact. The shorter second line gets a larger cut. */
 .intro-motto {
+    --tail: 1.115em;
     position: relative;
-    font: 640 min(10.7vw, 20svh, 204px)/1.08 "Google Sans Flex", "Google Sans", Arial, sans-serif;
+    font: 660 min(10.9vw, 19svh, 222px)/.96 "Google Sans Flex", "Motto Fallback", Arial, sans-serif;
+    font-variation-settings: "wdth" 78;
     font-variant-ligatures: none;
-    letter-spacing: .003em;
+    letter-spacing: .002em;
     white-space: nowrap;
 }
+.intro-motto > span:nth-of-type(n+3) { font-size: var(--tail); }
 .break-small { display: none; }
-.last-word { display: inline-block; position: relative; vertical-align: top; }
-.flourish {
-    position: absolute;
-    pointer-events: none;
-    width: 78%;
-    left: 6%;
-    top: 95%;
-    color: #ffc11a;
-    stroke-width: 10;
-}
 .motto-star {
     display: inline-block;
     width: .76em;
-    margin: .2em 0 0 0;
+    margin-top: .09em;
     color: #9567f6;
     rotate: 9deg;
     vertical-align: top;
 }
 .motto-star svg { width: 100%; stroke: none; }
+.intro-caption {
+    margin-top: clamp(28px, 4.8svh, 62px);
+    font-size: clamp(18px, 2vw, 26px);
+    line-height: 1.5;
+    font-weight: 500;
+    letter-spacing: -.025em;
+}
+.intro-caption:lang(zh) { letter-spacing: 0; }
+.intro-caption strong {
+    position: relative;
+    isolation: isolate;
+    padding-inline: .24em;
+    font-weight: 600;
+    color: #006d39;
+}
+.intro-caption strong::before {
+    position: absolute;
+    content: "";
+    inset: -.08em 0;
+    z-index: -1;
+    background-color: #cbf9de;
+    border-radius: .33em;
+    transform-origin: left;
+}
 .github-button {
-    margin-top: clamp(48px, 5.8vw, 104px);
+    margin-top: clamp(18px, 3svh, 32px);
     font-size: clamp(18px, 1.45vw, 24px);
     padding: .84em 1.65em;
     gap: .55em;
@@ -358,17 +425,19 @@ main :is(.solid-button, .outline-button) {
 .about-copy:lang(zh) p { line-height: 1.66; }
 .about-copy:lang(zh) .about-hello { letter-spacing: -.026em; }
 .about-actions { justify-content: flex-start; }
-.about-portrait { width: 90%; }
+.about-portrait { width: 90%; perspective: 980px; }
 .photo-print {
     position: relative;
     padding: 4.5% 4.5% 2%;
     background: #fffefa;
     box-shadow: 0 14px 30px #1b2d5d1f, 0 2px 4px #1b2d5d12;
     rotate: 6deg;
+    user-select: none;
 }
 .photo-print::before {
     content: "";
     position: absolute;
+    z-index: 1;
     left: 28%;
     top: -3.4%;
     width: 44%;
@@ -376,7 +445,8 @@ main :is(.solid-button, .outline-button) {
     rotate: -12deg;
     background: #ffdf7dd9;
 }
-.portrait { width: 100%; height: auto; }
+.photo-window { position: relative; overflow: hidden; }
+.portrait { width: 100%; height: auto; pointer-events: none; }
 .signature-wordmark { width: 49%; height: auto; margin: 2.5% auto 0; }
 .bloom { width: .53em; rotate: 11deg; }
 .photo-print .bloom { position: absolute; width: 28%; bottom: 8%; right: -12%; color: #ffe153; }
@@ -802,18 +872,24 @@ main :is(.solid-button, .outline-button) {
     .technology-grid li { font-size: 1.8vw; }
 }
 
-@media (max-width: 680px), (max-width: 1024px) and (max-aspect-ratio: 4/5) {
-    .intro-motto { font-size: min(16.85vw, 146px); line-height: 1.1; }
+@media (max-width: 680px), (max-aspect-ratio: 7/5) {
+    .intro-motto {
+        --tail: 1em;
+        font-size: min(14.1vw, 16.4svh, 216px);
+        font-variation-settings: "wdth" 102;
+        line-height: .95;
+    }
     .break-small { display: initial; }
     .break-wide { display: none; }
-    .motto-star { margin-top: .21em; }
-    .flourish { top: 94%; }
-    .github-button { margin-top: clamp(42px, 10vw, 86px); }
 }
 
 @media (max-width: 680px) {
     :root { --header-height: 64px; --section-space: 84px; --gutter: clamp(18px, 6.15vw, 32px); }
-    .intro-section { padding-block: 42px calc(44px + var(--arc)); }
+    .intro-section { padding-block: 46px calc(36px + var(--arc)); }
+    .intro-motto { font-size: min(16.65vw, 16.5svh); font-variation-settings: "wdth" 75; line-height: 1; }
+    .intro-caption { font-size: clamp(14px, 4.45vw, 21px); }
+    .pointer-field { --pointer-size: 21px; }
+    .pointer { font-size: 11px; }
     .about-section { padding-block: 44px 66px; }
     .about-section .page-width { grid-template-columns: 1fr; gap: 44px; }
     .about-copy .section-title { font-size: 18vw; }
@@ -890,11 +966,12 @@ main :is(.solid-button, .outline-button) {
     .month-dial { width: min(70%, 37svh); margin-top: 30px; }
 }
 
-@media (max-height: 530px) and (orientation: landscape) {
-    .intro-section { padding-block: 20px calc(8px + var(--arc)); }
-    .intro-motto { font-size: min(10.7vw, 16svh); }
+@media (max-height: 640px) and (orientation: landscape) {
+    .intro-section { padding-block: 12px calc(6px + var(--arc)); --arc: 20px; }
+    .intro-motto { --tail: 1.1em; font-size: min(10.9vw, 15svh); font-variation-settings: "wdth" 78; }
     .break-small { display: none; }
     .break-wide { display: initial; }
-    .github-button { margin-top: 26px; padding-block: 8px; min-height: 44px; }
+    .intro-caption { margin-top: 12px; font-size: 16px; }
+    .github-button { margin-top: 10px; padding-block: 8px; min-height: 44px; }
     .about-jump { margin-top: 0; height: 42px; }
 }
