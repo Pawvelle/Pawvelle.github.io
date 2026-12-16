@@ -61,7 +61,7 @@
     .header-contact:hover, .utility-button:hover, .contact-socials a:hover { background-color: var(--surface); }
     .contact-actions a:hover { color: var(--canvas); }
     .contact-actions a:hover::before { transform: none; }
-    .outline-button:hover, .project-feature-card:hover .project-link { background-color: var(--ink); border-color: var(--ink); color: var(--canvas); }
+    .outline-button:hover { background-color: var(--ink); border-color: var(--ink); color: var(--canvas); }
     .solid-button:hover { background-color: #39d682; }
 }
 @media (max-width: 759px) {
@@ -71,10 +71,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
     html { scroll-behavior: smooth; }
-    /* The navigation changes ink at the boundary of each sheet. */
-    .site-header, .header-contact, .field-toggle, .solid-button, .outline-button, .utility-button, .contact-socials a, .project-link {
+    /* At the last rule the footer takes over navigation. */
+    .site-header, .header-contact, .field-toggle, .solid-button, .outline-button, .utility-button, .contact-socials a {
         transition: background-color var(--micro), color var(--micro), border-color var(--micro), transform var(--micro) var(--settle);
     }
+    .site-header { transition: transform var(--component) var(--glide), border-color var(--micro); }
     .primary-nav a { transition: background-color var(--micro); }
     .primary-nav a::after, .footer-inner nav a::after, .menu-toggle span,
     .arrow, .contact-socials img {
@@ -176,7 +177,7 @@
         rotate: -145deg;
         scale: 1.23;
         translate: 5% 8%;
-        fill: #fffbe6;
+        fill: #fdc22c;
     }
     .orbit-field, .pointer-field { opacity: var(--dissolve, 1); }
     .pointer-field:not([hidden]) { animation: appear var(--section) var(--settle) calc(4 * var(--beat)) backwards; }
@@ -184,20 +185,12 @@
     .pointer.tapping { animation: press var(--component) var(--settle); }
     .pointer-field.paused, .pointer-field.paused .pointer, .pointer-field.paused .pointer::after { animation-play-state: paused; }
     .field-toggle:active { transform: scale(.93); }
-    .header-brand img { transition: transform var(--component) var(--recoil), border-radius var(--component) var(--glide); }
-    .header-brand:is(:focus-visible, :active) img { transform: scale(1.12) rotate(-8deg); border-radius: 35% 60% 40% 60%; }
+    .header-brand .avatar { transition: transform var(--component) var(--recoil), border-radius var(--component) var(--glide); }
+    .header-brand:is(:focus-visible, :active) .avatar { transform: scale(1.12) rotate(-8deg); border-radius: 35% 60% 40% 60%; }
     .feature-stage h2 {
-        transform-origin: left top;
+        transform-origin: center;
         transform: scale(var(--unfold, 1));
     }
-    .project-feature-media { clip-path: inset(0 var(--crop, 0%) round var(--radius)); }
-    .project-feature-media img { transform: scale(var(--zoom, 1)); transition: scale var(--section) var(--glide); }
-    .project-feature-card:focus-visible .project-feature-media { clip-path: none; }
-    .project-feature-body.arrived > :not(.feature-statement) {
-        animation: cut var(--section) var(--glide) backwards;
-    }
-    .project-feature-body.arrived time { animation-delay: var(--beat); }
-    .project-feature-body.arrived .project-link { animation-delay: calc(2 * var(--beat)); }
     .project-rail-item { --angle: -5deg; }
     .project-rail-item:nth-child(2) { --angle: 4deg; }
     .project-rail-item:nth-child(3) { --angle: 7deg; }
@@ -247,14 +240,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-    .header-brand:hover img { transform: scale(1.12) rotate(-8deg); border-radius: 35% 60% 40% 60%; }
+    .header-brand:hover .avatar { transform: scale(1.12) rotate(-8deg); border-radius: 35% 60% 40% 60%; }
     .header-contact:hover .arrow { transform: translate(2px, 2px); }
     .footer-base a:hover .arrow { transform: translateY(-4px); }
     .about-jump:hover .arrow, .about-actions a:hover .arrow { transform: translateY(3px); }
     .github-button:hover .arrow, .contact-actions a:hover .arrow, .project-rail-card:hover .arrow { transform: translate(2px, -2px); }
-    .project-feature-card:hover .project-link .arrow { animation: exchange var(--component) var(--exchange); }
-    .project-feature-card:is(:hover, :focus-visible) .orbit-ring { animation: trace var(--cinematic) var(--glide); }
-    .project-feature-card:hover img { scale: 1.022; }
+    .project-rail-card:is(:hover, :focus-visible) .arrow { animation: exchange var(--component) var(--exchange); }
     .project-rail-card:hover .sleeve { transform: rotate(-3deg) translateX(-5%); }
     .project-rail-card:hover .sleeve::before, .project-rail-card:hover .sleeve::after { transform: translateX(14%) rotate(120deg); }
     .project-rail-card:hover .print { transform: rotate(11deg); }
@@ -295,11 +286,6 @@
 @keyframes set-photo {
     from { opacity: 0; translate: 0 16%; rotate: -5deg; }
     75% { opacity: 1; rotate: 7deg; }
-}
-@keyframes trace {
-    from { opacity: .9; stroke-dasharray: 1; stroke-dashoffset: 1; }
-    65% { opacity: .65; stroke-dasharray: 1; stroke-dashoffset: 0; }
-    to { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: -.4; }
 }
 @keyframes wind { from { opacity: .2; transform: rotate(-55deg) scale(.84); } }
 @keyframes print-in {
@@ -441,11 +427,18 @@
     [data-letters].is-playing, .intro-caption strong.is-playing { color: CanvasText; }
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .shape-row svg > * {
-        transform-origin: center;
-        transition: transform var(--component) var(--recoil);
+@media (prefers-reduced-motion: no-preference) {
+    .scenery > * {
+        transform: translateY(calc(var(--travel) * 13%)) rotate(calc(var(--turn) + var(--travel) * 24deg));
     }
-    .shape-row:enabled:not(:active) svg:hover > * { transform: translateY(-6%) rotate(5deg); }
-    .shape-row:enabled:not(:active) svg:nth-child(even):hover > * { transform: translateY(-6%) rotate(-5deg); }
+    .gallery-controls button, .project-rail-card, .brand-signature {
+        transition: translate var(--component) var(--glide), background-color var(--micro) var(--settle);
+    }
+    .project-rail-media--minecompanion img { transition: transform var(--section) var(--glide); }
+    .gallery-controls button:active { translate: 0 2px; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .project-gallery:not(.dragging) .project-rail-card:hover { translate: 0 -10px; }
+    .project-rail-card:hover .project-rail-media--minecompanion img { transform: scale(1.065); }
+    .header-brand:hover .brand-signature, .footer-signature:hover .brand-signature { translate: 0 -3px; }
 }

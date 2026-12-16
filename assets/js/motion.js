@@ -6,9 +6,8 @@
     const intro = document.querySelector(".intro-section");
     const portrait = document.querySelector(".about-portrait");
     const feature = document.querySelector(".feature-stage");
-    const cover = document.querySelector(".project-feature-media");
-    const statement = document.querySelector(".feature-statement");
     const posters = [...document.querySelectorAll(".project-rail-media")];
+    const scenery = [...document.querySelectorAll(".scenery")];
     const tools = document.querySelector(".tech-section");
     const rail = document.querySelector(".timeline-list");
     const nodes = [...rail.querySelectorAll(".timeline-item")];
@@ -30,25 +29,7 @@
     }
 
     const clamp = t => Math.max(0, Math.min(1, t));
-    let frame, entrance, departure, words, active;
-    // Keep whitespace in the text flow. The same node remains the accessible
-    // project description, including after a language switch.
-    function typeset() {
-        // Safari can drop spaces at visual line breaks between inline spans.
-        // Build the link name from the intact, translated text before splitting.
-        const card = statement.closest("a");
-        const labels = [card.querySelector("h3"), card.querySelector("time"), statement];
-        card.setAttribute("aria-label", labels.map(label => label.textContent).join(" · "));
-        const tokens = statement.textContent.match(/\p{Script=Han}|\s+|[^\s\p{Script=Han}]+/gu);
-        const pieces = tokens.map(token => {
-            if (!token.trim()) return token;
-            const span = document.createElement("span");
-            span.textContent = token;
-            return span;
-        });
-        statement.replaceChildren(...pieces);
-        words = [...statement.children];
-    }
+    let frame, entrance, departure, active;
 
     function set(element, key, value) {
         if (element.style.getPropertyValue(key) !== value) element.style.setProperty(key, value);
@@ -62,9 +43,8 @@
         const retreat = clamp(scrollY / heroHeight);
         const photo = portrait.getBoundingClientRect();
         const nextSheet = feature.getBoundingClientRect().top;
-        const image = cover.getBoundingClientRect();
-        const copy = statement.getBoundingClientRect();
         const media = posters.map(node => node.getBoundingClientRect());
+        const forms = scenery.map(node => node.getBoundingClientRect());
         const stack = tools.getBoundingClientRect();
         const line = rail.getBoundingClientRect();
         const eye = h * .55;
@@ -82,18 +62,14 @@
         const tilt = .5 - clamp((h - photo.top) / (h + photo.height));
         set(portrait, "--turn", (tilt * 16).toFixed(2) + "deg");
 
-        // Expand from the top left without crossing the cover below.
+        // Scroll progress is read from stationary wrappers, not the moving ink.
+        forms.forEach(({ top, height }, i) => {
+            const travel = 2 * clamp((h - top) / (h + height)) - 1;
+            set(scenery[i], "--travel", travel.toFixed(3));
+        });
+
         const unfold = clamp((h - nextSheet) / (h * .63));
         set(feature, "--unfold", (1 - .24 * (1 - unfold) ** 2).toFixed(4));
-        const opening = clamp((h - image.top) / Math.min(h * .4, image.height * .9));
-        const crop = (1 - opening) ** 3;
-        set(cover, "--crop", (crop * 16).toFixed(2) + "%");
-        set(cover, "--zoom", (1 + crop * .19).toFixed(4));
-        const progress = clamp((h * .87 - copy.top) / (h * .28 + copy.height * .52));
-        words.forEach((word, i) => {
-            const ink = clamp((progress * (words.length + 1) - i) * .5);
-            set(word, "--fill", Math.round(56 + ink * 44) + "%");
-        });
         media.forEach(({ top, height }, i) => {
             const turn = .5 - clamp((h - top) / (h + height));
             set(posters[i], "--turn", (turn * (i === 1 ? -28 : 34)).toFixed(2) + "deg");
@@ -199,7 +175,6 @@
             shell.getAnimations?.({ subtree: true }).forEach(animation => animation.cancel());
             shell.querySelectorAll(".language-change").forEach(node => node.classList.remove("language-change"));
             reveals.forEach(node => node.classList.remove("arrived", "current", "ahead"));
-            words.forEach(word => word.style.removeProperty("--fill"));
             active = undefined;
             return;
         }
@@ -229,7 +204,6 @@
     }
 
     window.addEventListener("pawvelle:language", () => {
-        typeset();
         schedule();
         if (reduced.matches) return;
         const visible = [...document.querySelectorAll("[data-i18n], [data-lang-label]")].filter(label => {
@@ -249,6 +223,5 @@
     reduced.addEventListener("change", configure);
     setupPortrait();
     setupSparkles();
-    typeset();
     configure();
 })();

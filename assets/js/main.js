@@ -14,8 +14,10 @@ const I18N = {
         "nav.timeline": "Timeline",
         "nav.work": "Projects",
         "nav.profile": "About",
-        "aria.brand": "Dream in Code Portfolio · Back to top",
+        "aria.brand": "Pawvelle · Back to top",
         "aria.shapes": "Bounce the shapes",
+        "gallery.prev": "Previous project",
+        "gallery.next": "Next project",
         "nav.contact": "Contact",
         "nav.about": "About Me",
         "aria.about": "Scroll to About Me",
@@ -75,8 +77,10 @@ const I18N = {
         "nav.timeline": "时间线",
         "nav.work": "项目",
         "nav.profile": "关于",
-        "aria.brand": "Dream in Code Portfolio · 回到顶部",
+        "aria.brand": "Pawvelle · 回到顶部",
         "aria.shapes": "弹起彩色图形",
+        "gallery.prev": "上一个项目",
+        "gallery.next": "下一个项目",
         "nav.contact": "联系",
         "nav.about": "关于我",
         "aria.about": "向下滚动到关于我",
@@ -187,7 +191,7 @@ langToggles.forEach((button) => {
     button.addEventListener("click", () => {
         // Keep the item being read in place when translations reflow above it.
         const readingLine = window.innerHeight * .5;
-        const anchor = [...document.querySelectorAll("main section, .project-rail-item, .timeline-item, footer")]
+        const anchor = [...document.querySelectorAll("main section, .project-gallery, .timeline-item, footer")]
             .filter((item) => item.getBoundingClientRect().top <= readingLine).pop();
         const top = anchor?.getBoundingClientRect().top;
         currentLang = currentLang === "zh" ? "en" : "zh";
@@ -206,7 +210,6 @@ langToggles.forEach((button) => {
     const compact = matchMedia("(max-width: 759px)");
     const links = [...nav.querySelectorAll("a"), siteHeader.querySelector(".header-contact")];
     const sections = links.map((link) => document.querySelector(link.hash));
-    const planes = [...document.querySelectorAll("main section, main [data-plane], footer")];
     let frame, active = -1;
 
     function setMenu(open) {
@@ -217,18 +220,14 @@ langToggles.forEach((button) => {
     function update() {
         frame = null;
         const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-        const masthead = siteHeader.offsetHeight + 1;
-        let plane = "paper";
         let current = -1;
-        for (const surface of planes) {
-            const top = surface.getBoundingClientRect().top;
-            if (top <= masthead) plane = surface.dataset.plane || "paper";
-            if (top <= innerHeight * .36 && surface.matches("section")) current = sections.indexOf(surface);
-        }
+        sections.forEach((section, index) => {
+            if (section.getBoundingClientRect().top <= innerHeight * .36) current = index;
+        });
         if (atEnd) current = links.length - 1;
-
-        if (siteHeader.dataset.plane !== plane) siteHeader.dataset.plane = plane;
         siteHeader.classList.toggle("is-scrolled", window.scrollY > 12);
+        // The full footer menu takes over at the end of the document.
+        siteHeader.classList.toggle("at-end", atEnd);
         if (current === active) return;
         links[active]?.removeAttribute("aria-current");
         links[current]?.setAttribute("aria-current", "location");

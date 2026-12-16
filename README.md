@@ -2,7 +2,7 @@
 
 **A quiet personal index for code, AI, and learning.**
 
-Static bilingual portfolio. No build step or runtime dependencies.
+Static bilingual portfolio. No build step, package install, external fonts or CDN requests.
 From the repository root, run:
 
 ```sh
@@ -35,11 +35,11 @@ the same files work on GitHub Pages. The [archive](./legacy/) is independent.
 
 [Tokens and presets](./assets/css/motion.css) use two scales. The compact
 values apply through 680 px. The timeline changes layout at 800 px.
-The sticky header keeps the avatar, motto and Contact link in view. The four
-chapter links are centred from 760 px up. Below that, they move into a menu;
-Contact and the language switch stay directly accessible. The small Portfolio
-label only appears from 960 px. Without JavaScript the links are exposed and
-the language and menu buttons are hidden.
+The sticky header pairs the original avatar and handwritten signature with a
+centred group of four chapter links. Below 760 px the chapters move into a
+menu. Contact and the language switch stay directly accessible. At the bottom,
+a six-link footer menu takes over, including a return link. The header comes
+back on keyboard focus. Without JavaScript the links remain exposed.
 
 | Level | Wide / compact | Use |
 | --- | --- | --- |
@@ -86,43 +86,52 @@ a short step 44 / 28 ms, and chapter letters are staggered by 31 / 23 ms.
   and exchanges their colors a beat apart. Touch releases after 740 ms.
 - **Scroll.** [Motion](./assets/js/motion.js) samples real bounds in a single
   scheduled frame. The hero shrinks towards its lower edge while the mint
-  highlight retracts. After About, the project title opens from its top left.
-  These transforms only shrink their boxes. The project cover opens from
-  a 16% inset while the project sentence inks in at reading height. Record,
-  print and monitor artwork tilt inside the three existing project covers.
+  highlight retracts. Large geometric forms drift and turn behind the type,
+  measured from stationary anchors. The gallery title opens from its centre.
   Timeline progress follows a line 55% down the viewport; the desktop dial
-  derives its dates from the articles' `time` elements. Rows of technology
-  marks move in opposing directions. No pinned scroll path or wheel handling.
-- **Contact → footer.** The [six shapes](./assets/js/shapes.js) are SVGs in
-  real grid cells. Their transforms use cell widths and elapsed seconds. The
-  middle pair drops only through the space below the social links. At 680 px
-  and below, the lower row falls first. Tap a piece to lift it, or drag and
-  release it. Gravity, a lossy bounce and a damped horizontal spring return it
-  to its slot. Vertical touch scrolling stays native. Enter or Space on the
-  group starts a wave. No frame loop runs at rest, offscreen or on hidden tabs.
-  Reduced motion and forced colors leave a static row. The Pawvelle wordmark
-  uses the width of the footer, not the viewport, and lifts each letter
-  vertically so the outer letters don't cross the margins.
+  derives its dates from the articles’ `time` elements. Technology marks move
+  in opposing directions. No pinned scroll path or wheel handling.
+- **Selected Projects.** The [gallery](./assets/js/gallery.js) arranges the
+  original articles along a shallow arc: a 6° tilt per card, with vertical
+  displacement proportional to the square of the distance from the centre.
+  The shared grid cell reserves the tallest card in either language. Drag
+  horizontally, tap a chevron or use the left/right arrow keys. The browser
+  still handles vertical pans and pinch zoom. The card images are warmed as
+  the gallery approaches so the reverse side of the loop is ready in WebKit.
+  Without the script, all projects remain in a plain grid. MineCompanion
+  appears **once**, with its original date, description and GitHub link.
+  The footer index selects a card by its zero-based `data-project` index.
+- **Contact → footer.** The [closing scene](./assets/js/shapes.js) loads
+  its local physics engine near Contact and starts when the floor approaches.
+  The line above the project index is the floor. Six bodies (seven on stages
+  at least 1100 px wide) fall behind the contact controls. The rounded hexagon
+  follows the SVG outline, and four circles form the clover. An off-centre
+  drag transfers rotation through a temporary joint. Pieces may rest anywhere:
+  no spring pulls them back into slots. Tap one, or use Enter/Space on the
+  group. Fixed 1/120 s steps, a 50 ms catch-up limit and bounded impulses keep
+  fast drags stable. The loop stops at rest, offscreen and on hidden tabs.
+  When reduced motion is requested or the engine fails, a static SVG row
+  remains. Forced colors omit this decoration. The wordmark reacts vertically
+  so that its first and last letters never move beyond the margins.
 - **Replay and fallback.** Intersection observers start entrances and reset
   them 120 px beyond the viewport to avoid flicker at the edge. The page
   defaults to fully visible text. Reduced motion removes entrance, scroll
   and pointer effects, including if toggled during the opening. Large touch
   targets and native hash links remain available without the motion scripts.
 
-The section palettes live on `data-plane` in [the layout](./assets/css/homepage.css).
-The header picks up the surface under its bottom edge. The page has one
-palette, independent of operating system preferences: paper → sky (About) → lilac (feature)
-→ peach (project posters) → mint (timeline) → butter (tools) → linen
-(contact and footer). Keep the featured artwork in its original 2:1 ratio.
-
 ### Layout invariants
 
-Keep the project title, artwork and metadata in normal flow. The space below
-the title is a grid gap, not a guessed offset. The English heading wraps at the
-space; the Chinese version stays on one line. The date moves below the project
-name on small screens. The technology title gets a real row between the two
-groups of five; at 680 px and below it precedes the two-column list. Check the
-rotated labels during the entrance, not just after the animation settles.
+[The layout](./assets/css/homepage.css) uses one warm paper color
+(`#f3efea`) from the first screen through the colophon. The circle, tile,
+hexagon and clover use the same pigments in the margins and on the floor.
+Headings over the forms use difference blending, not a second text layer.
+The dark text is the baseline when blend modes are unavailable.
+
+Keep the gallery title, stars, cards and arrow controls in normal flow. Only
+the cards rotate; the controls stay level. There is no separate project panel
+between the gallery and the timeline. The technology title has its own row
+between two groups of five; up to 680 px it precedes the two-column list.
+Check the rotated elements during their entrance as well as after settling.
 
 ### Quick verification
 
@@ -133,19 +142,27 @@ rotated labels during the entrance, not just after the animation settles.
    Press on the field, pause it and switch languages.
    Check that the play label changes too. Scroll away and return. Move across
    the signed photo, leave it, then tap it on a phone: it should settle back.
-3. Follow each navigation link, then scroll through the projects and timeline
-   slowly in both directions. Verify the dates, image edges and header color.
-4. Hover and tap the pair of stars, then check that both settle. Hold a
-   letter on each row of Selected Projects, then on Tech Stack. Check
-   the separation from the cover, date, arrow and tool labels at 320, 390,
-   680/681, 800/801, 1024 and 1440 px. Repeat after a language change.
-5. Follow [Contact](http://127.0.0.1:4175/#contact). Check the email, GitHub,
-   five social links and the shape interactions. Change languages at the end
-   of the page, then use Back to top.
+3. Open [Projects](http://127.0.0.1:4175/#selected-work), drag left and
+   right, and cycle through the wrap with the chevrons. A swipe begun on a
+   link should not open it. A click on the MineCompanion card should open
+   its repository. Verify the next section is Timeline in both languages.
+4. Hover and tap the stars. Hold a heading letter, then check the gaps
+   between the title, cards, controls and tool labels at 320, 390, 680/681,
+   800/801, 1024 and 1440 px. Repeat after a language change.
+5. Follow [Contact](http://127.0.0.1:4175/#contact). Check the email, GitHub
+   and five social links. Pull out a lower tile, let the pile settle, then
+   use the project index to select MineSymphony. Check both signature links.
 6. Test the OS dark preference (same colors), reduced motion (also switch it
    on mid-bounce) and disabled scripts. Check there is no horizontal overflow.
 
 ### Local assets
+
+The optional [Matter.js 0.20.0 build](./assets/vendor/matter-0.20.0.min.js)
+is vendored unmodified from [matter-js](https://www.npmjs.com/package/matter-js/v/0.20.0)
+under the [MIT license](./assets/vendor/matter.LICENSE.txt). It is requested
+only by the closing scene, never from a third-party host. To update it, take
+`build/matter.min.js` and `LICENSE` from the release archive, update the
+version in the loader and retest collisions, drag cancellation and sleep.
 
 The [fonts](./assets/fonts/) are local WOFF2 subsets licensed under the
 adjacent SIL OFL licenses. [Google Sans Flex](https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght@144,70..110,660&display=swap&text=ABCDEFGHIJKLMNOPQRSTUVWXYZ%2C.%20!%3F)
