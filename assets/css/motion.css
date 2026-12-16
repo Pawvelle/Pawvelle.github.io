@@ -28,37 +28,55 @@
 }
 
 /* State changes don't depend on animation. */
-.footer-inner nav a::after {
+:is(.primary-nav, .footer-inner nav) a::after {
     position: absolute;
     content: "";
     inset: auto 0 6px;
-    height: 2px;
+    height: 1.5px;
     background: currentColor;
     transform-origin: right;
     transform: scaleX(0);
 }
-.footer-inner nav a:focus-visible::after {
+:is(.primary-nav, .footer-inner nav) a:is(:focus-visible, [aria-current])::after {
     transform-origin: left;
     transform: scaleX(1);
 }
+.header-contact[aria-current] { background: var(--surface); }
+.contact-actions a::before {
+    content: "";
+    position: absolute;
+    inset: -25%;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--ink);
+    transform: translateY(100%);
+}
+.contact-actions a:is(:focus-visible, :active) { color: var(--canvas); outline-color: var(--ink); }
+.contact-actions a:is(:focus-visible, :active)::before { transform: none; }
 .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(3.75px) rotate(45deg); }
 .menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
 .utility-button:active, .contact-socials a:active { background: var(--surface); }
 @media (hover: hover) and (pointer: fine) {
-    .footer-inner nav a:hover::after { transform: scaleX(1); transform-origin: left; }
-    .has-menu .primary-nav a:hover, .utility-button:hover, .contact-socials a:hover { background-color: var(--surface); }
+    :is(.primary-nav, .footer-inner nav) a:hover::after { transform: scaleX(1); transform-origin: left; }
+    .header-contact:hover, .utility-button:hover, .contact-socials a:hover { background-color: var(--surface); }
+    .contact-actions a:hover { color: var(--canvas); }
+    .contact-actions a:hover::before { transform: none; }
     .outline-button:hover, .project-feature-card:hover .project-link { background-color: var(--ink); border-color: var(--ink); color: var(--canvas); }
     .solid-button:hover { background-color: #39d682; }
+}
+@media (max-width: 759px) {
+    .has-menu .primary-nav a::after { display: none; }
+    .has-menu .primary-nav a:hover { background-color: var(--surface); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
     html { scroll-behavior: smooth; }
     /* The navigation changes ink at the boundary of each sheet. */
-    .site-header, .field-toggle, .solid-button, .outline-button, .utility-button, .contact-socials a, .project-link {
+    .site-header, .header-contact, .field-toggle, .solid-button, .outline-button, .utility-button, .contact-socials a, .project-link {
         transition: background-color var(--micro), color var(--micro), border-color var(--micro), transform var(--micro) var(--settle);
     }
     .primary-nav a { transition: background-color var(--micro); }
-    .footer-inner nav a::after, .menu-toggle span,
+    .primary-nav a::after, .footer-inner nav a::after, .menu-toggle span,
     .arrow, .contact-socials img {
         transition: transform var(--component) var(--glide);
     }
@@ -135,7 +153,7 @@
     }
     .bloom { transition: transform var(--component) var(--recoil); }
     .bloom .wink { transform-origin: 10px -5px; transition: transform var(--micro) var(--settle); }
-    .is-held .bloom, .contact-section .bloom:is(:hover, :active) { transform: rotate(26deg) scale(1.12); }
+    .is-held .bloom { transform: rotate(26deg) scale(1.12); }
     .is-held .bloom .wink { transform: rotate(90deg) scale(.55, 1.35); }
     .sparkles path {
         transform-box: fill-box;
@@ -160,15 +178,14 @@
         translate: 5% 8%;
         fill: #fffbe6;
     }
-    .contact-section .arrived .bloom { animation: bloom var(--section) var(--recoil) backwards; }
     .orbit-field, .pointer-field { opacity: var(--dissolve, 1); }
     .pointer-field:not([hidden]) { animation: appear var(--section) var(--settle) calc(4 * var(--beat)) backwards; }
     .pointer.tapping::after { animation: point var(--component) var(--glide); }
     .pointer.tapping { animation: press var(--component) var(--settle); }
     .pointer-field.paused, .pointer-field.paused .pointer, .pointer-field.paused .pointer::after { animation-play-state: paused; }
     .field-toggle:active { transform: scale(.93); }
-    .header-brand img { transition: transform var(--component) var(--recoil); }
-    .header-brand:is(:focus-visible, :active) img { transform: scale(1.12) rotate(-8deg); }
+    .header-brand img { transition: transform var(--component) var(--recoil), border-radius var(--component) var(--glide); }
+    .header-brand:is(:focus-visible, :active) img { transform: scale(1.12) rotate(-8deg); border-radius: 35% 60% 40% 60%; }
     .feature-stage h2 {
         transform-origin: left top;
         transform: scale(var(--unfold, 1));
@@ -221,7 +238,8 @@
     }
     .contact-actions.arrived a:last-child { animation-delay: calc(2 * var(--beat)); }
     .contact-socials.arrived a { animation-delay: calc(var(--beat) + var(--i) * var(--step)); }
-    .footer-profile img.arrived { animation: signature-in var(--cinematic) var(--glide) backwards; }
+    .contact-actions a { transition: color var(--micro) var(--settle); }
+    .contact-actions a::before { transition: transform var(--component) var(--glide); }
     .project-rail-item.arrived .project-rail-card:focus-visible,
     .contact-actions.arrived a:focus-visible, .contact-socials.arrived a:focus-visible,
     .about-actions.arrived a:focus-visible { animation: none; }
@@ -229,7 +247,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-    .header-brand:hover img { transform: scale(1.12) rotate(-8deg); }
+    .header-brand:hover img { transform: scale(1.12) rotate(-8deg); border-radius: 35% 60% 40% 60%; }
+    .header-contact:hover .arrow { transform: translate(2px, 2px); }
+    .footer-base a:hover .arrow { transform: translateY(-4px); }
     .about-jump:hover .arrow, .about-actions a:hover .arrow { transform: translateY(3px); }
     .github-button:hover .arrow, .contact-actions a:hover .arrow, .project-rail-card:hover .arrow { transform: translate(2px, -2px); }
     .project-feature-card:hover .project-link .arrow { animation: exchange var(--component) var(--exchange); }
@@ -248,7 +268,7 @@
 @media (prefers-reduced-motion: no-preference) {
     .technology-grid li:active, .project-rail-card:active .poster-art { transform: scale(.95); }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
     .site-header + main::after { transition: opacity var(--micro); }
     .has-menu .primary-nav {
         clip-path: inset(0 0 100%);
@@ -333,6 +353,15 @@
     .is-setting .glyph { animation: drop-letter var(--section) var(--glide) calc(var(--i) * var(--letter-beat)) backwards; }
     .tech-section .is-setting .glyph { animation-name: stretch-letter; }
     .contact-section .is-setting .glyph { animation-name: gather-letter; }
+    .footer-wordmark .is-setting .glyph {
+        animation: imprint var(--cinematic) var(--glide) calc(var(--i) * var(--step)) backwards;
+    }
+}
+
+@keyframes imprint {
+    from { clip-path: inset(0 0 100%); transform: translateY(.72em); color: var(--pigment); }
+    62% { clip-path: inset(0 -20% 0); transform: translateY(-.012em); color: var(--ink); }
+    to { clip-path: inset(0 -20% 0); transform: none; }
 }
 
 /* The ink may leave its slot. Selection and pointer hit-testing never do. */
@@ -410,4 +439,13 @@
 @media (forced-colors: active) {
     .orbit-field, .pointer-field, .glyph { display: none; }
     [data-letters].is-playing, .intro-caption strong.is-playing { color: CanvasText; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .shape-row svg > * {
+        transform-origin: center;
+        transition: transform var(--component) var(--recoil);
+    }
+    .shape-row:enabled:not(:active) svg:hover > * { transform: translateY(-6%) rotate(5deg); }
+    .shape-row:enabled:not(:active) svg:nth-child(even):hover > * { transform: translateY(-6%) rotate(-5deg); }
 }

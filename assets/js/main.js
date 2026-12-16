@@ -13,12 +13,15 @@ const I18N = {
         "nav.stack": "Tech Stack",
         "nav.timeline": "Timeline",
         "nav.work": "Projects",
+        "nav.profile": "About",
+        "aria.brand": "Dream in Code Portfolio · Back to top",
+        "aria.shapes": "Bounce the shapes",
         "nav.contact": "Contact",
         "nav.about": "About Me",
         "aria.about": "Scroll to About Me",
-        "intro.drift": "I drift between",
+        "intro.lead": "I build",
         "intro.agents": "AI agents",
-        "intro.anime": " and anime.",
+        "intro.detail": " that plan and use tools.",
         "intro.github": "Visit my GitHub",
         "about.hello": "Hi, I’m Pawvelle.",
         "about.bio": "I’m a Computer Science and Technology undergraduate building AI agents. I’m curious about how language models reason, use tools, and interact with people.",
@@ -52,9 +55,8 @@ const I18N = {
         "selected.3.meta": "In Progress · 2026",
         "selected.4.title": "RolyPunch Arena",
         "selected.4.desc": "A 3D interactive scene built with C++ and OpenGL, featuring impact feedback, physical motion, and camera control.",
-        "contact.title": "LET’S CONNECT",
-        "contact.copy": "Turning a few worthwhile ideas into things that can actually run.",
-        "contact.email": "Email",
+        "contact.title": "Let’s connect",
+        "contact.copy": "Have a question about a project or an idea to share?",
         "footer.brand.desc": "AI Agent Developer",
         "language.switch": "Switch language"
     },
@@ -72,12 +74,15 @@ const I18N = {
         "nav.stack": "技术栈",
         "nav.timeline": "时间线",
         "nav.work": "项目",
+        "nav.profile": "关于",
+        "aria.brand": "Dream in Code Portfolio · 回到顶部",
+        "aria.shapes": "弹起彩色图形",
         "nav.contact": "联系",
         "nav.about": "关于我",
         "aria.about": "向下滚动到关于我",
-        "intro.drift": "我在",
+        "intro.lead": "我开发能规划任务、调用工具的",
         "intro.agents": "AI 智能体",
-        "intro.anime": "和动漫之间漫游。",
+        "intro.detail": "。",
         "intro.github": "访问我的 GitHub",
         "about.hello": "嗨，我是 Pawvelle。",
         "about.bio": "我是一名计算机科学与技术专业的本科生，平时在做 AI 智能体开发。我很好奇，大语言模型是怎么推理、使用工具，又是怎么和人交流的。",
@@ -112,9 +117,8 @@ const I18N = {
         "selected.4.title": "RolyPunch Arena",
         "selected.4.desc": "一个使用 C++ 与 OpenGL 构建的三维交互场景，包含受击反馈、物理摆动与视角控制。",
         "contact.title": "保持联系",
-        "contact.copy": "正在把一些值得继续做下去的想法，\n慢慢变成真正可运行的东西。",
-        "contact.email": "邮箱",
-        "footer.brand.desc": "AI Agent Developer",
+        "contact.copy": "想聊聊我的项目，或是一起做点什么？",
+        "footer.brand.desc": "AI 智能体开发者",
         "language.switch": "切换语言"
     }
 };
@@ -199,14 +203,15 @@ langToggles.forEach((button) => {
 (function setupNavigation() {
     const menu = document.querySelector(".menu-toggle");
     const nav = document.querySelector(".primary-nav");
-    const links = [...nav.querySelectorAll("a")];
+    const compact = matchMedia("(max-width: 759px)");
+    const links = [...nav.querySelectorAll("a"), siteHeader.querySelector(".header-contact")];
     const sections = links.map((link) => document.querySelector(link.hash));
     const planes = [...document.querySelectorAll("main section, main [data-plane], footer")];
     let frame, active = -1;
 
     function setMenu(open) {
         menu.setAttribute("aria-expanded", String(open));
-        nav.toggleAttribute("inert", !open);
+        nav.toggleAttribute("inert", compact.matches && !open);
     }
 
     function update() {
@@ -252,6 +257,7 @@ langToggles.forEach((button) => {
     document.addEventListener("focusin", (event) => {
         if (isOpen() && !nav.contains(event.target) && event.target !== menu) setMenu(false);
     });
+    compact.addEventListener("change", () => setMenu(false));
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     window.addEventListener("pawvelle:language", schedule);

@@ -21,25 +21,29 @@
 
         <header class="site-header" id="top">
             <div class="page-width header-inner">
-                <a class="header-brand" href="#intro" aria-label="Back to top" data-i18n-aria="aria.intro">
+                <a class="header-brand" href="#intro" aria-label="Dream in Code Portfolio · Back to top" data-i18n-aria="aria.brand">
                     <img src="assets/images/avatar.webp" alt="" width="40" height="40">
+                    <span lang="en">Dream in Code</span>
+                    <span class="brand-edition" lang="en">Portfolio</span>
                 </a>
-
-                <div class="header-tools">
-                    <button class="utility-button lang-toggle" type="button" data-lang-toggle aria-label="中文 · Switch language" title="Switch language">
-                        <span data-lang-label>中文</span>
-                    </button>
-                </div>
                 <button class="utility-button menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu" data-i18n-aria="aria.menu">
                     <span></span><span></span>
                 </button>
                 <nav id="navigation" class="primary-nav" aria-label="Primary navigation" data-i18n-aria="aria.primary">
-                    <a href="#about" data-i18n="nav.about">About Me</a>
-                    <a href="#selected-work" data-i18n="nav.selected">Selected Projects</a>
+                    <a href="#about" data-i18n="nav.profile">About</a>
+                    <a href="#selected-work" data-i18n="nav.work">Projects</a>
                     <a href="#timeline" data-i18n="nav.timeline">Timeline</a>
                     <a href="#tech-stack" data-i18n="nav.stack">Tech Stack</a>
-                    <a href="#contact" data-i18n="nav.contact">Contact</a>
                 </nav>
+                <div class="header-tools">
+                    <a class="header-contact" href="#contact">
+                        <span data-i18n="nav.contact">Contact</span>
+                        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M6 19h13V6"/></svg>
+                    </a>
+                    <button class="utility-button lang-toggle" type="button" data-lang-toggle aria-label="中文 · Switch language" title="Switch language">
+                        <span data-lang-label>中文</span>
+                    </button>
+                </div>
             </div>
         </header>
 
@@ -59,7 +63,7 @@
                             </span>
                         </span>
                     </h1>
-                    <p class="intro-caption"><span data-i18n="intro.drift">I drift between</span> <strong data-i18n="intro.agents">AI agents</strong><span data-i18n="intro.anime"> and anime.</span></p>
+                    <p class="intro-caption"><span data-i18n="intro.lead">I build</span> <strong data-i18n="intro.agents">AI agents</strong><span data-i18n="intro.detail"> that plan and use tools.</span></p>
                     <a class="solid-button github-button" href="https://github.com/Pawvelle" target="_blank" rel="noopener">
                         <img src="assets/icons/marks/github.svg" width="24" height="24" alt="">
                         <span data-i18n="intro.github">Visit my GitHub</span>
@@ -277,15 +281,12 @@
                 </div>
             </section>
 
-            <section class="contact-section" id="contact" data-plane="rose">
-                <h2 data-reveal>
-                    <svg class="bloom" viewBox="-52 -52 104 104" aria-hidden="true"><use href="#floret"/></svg>
-                    <span data-letters data-i18n="contact.title">LET’S CONNECT</span>
-                </h2>
-                <p data-reveal data-i18n="contact.copy">Turning a few worthwhile ideas into things that can actually run.</p>
+            <section class="contact-section" id="contact" data-plane="linen" aria-labelledby="contact-title">
+                <h2 id="contact-title" data-reveal><span data-letters data-i18n="contact.title">Let’s connect</span></h2>
+                <p data-reveal data-i18n="contact.copy">Have a question about a project or an idea to share?</p>
                 <div class="contact-actions" data-reveal>
-                    <a class="solid-button" href="https://github.com/Pawvelle" target="_blank" rel="noopener">GitHub <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-                    <a class="outline-button" href="mailto:pawvelle.mew@gmail.com"><span data-i18n="contact.email">Email</span> <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+                    <a href="mailto:pawvelle.mew@gmail.com">pawvelle.mew@gmail.com<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+                    <a href="https://github.com/Pawvelle" target="_blank" rel="noopener">GitHub<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
                 </div>
                 <nav class="contact-socials" aria-label="Social profiles" data-i18n-aria="aria.social">
                     <a href="https://x.com/pawvelle" target="_blank" rel="noopener" aria-label="X" title="X">
@@ -304,22 +305,33 @@
                         <img loading="lazy" src="assets/icons/marks/xiaohongshu.svg" alt="" width="20" height="20">
                     </a>
                 </nav>
+                <button class="shape-row" type="button" disabled aria-label="Bounce the shapes" data-i18n-aria="aria.shapes">
+                    <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="19"/></svg>
+                    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 50a50 50 0 1 1 100 0v33q0 17-17 17H17Q0 100 0 83Z"/></svg>
+                    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M44 4Q50-4 56 4C65 19 81 35 96 44Q104 50 96 56C81 65 65 81 56 96Q50 104 44 96C35 81 19 65 4 56Q-4 50 4 44C19 35 35 19 44 4Z"/></svg>
+                    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M32 0H68Q76 0 80 8L98 42Q102 50 98 58L80 92Q76 100 68 100H32Q24 100 20 92L2 58Q-2 50 2 42L20 8Q24 0 32 0Z"/></svg>
+                    <svg viewBox="-1 -1 102 102" aria-hidden="true"><path d="M50 11A28 28 0 1 1 89 50A28 28 0 1 1 50 89A28 28 0 1 1 11 50A28 28 0 1 1 50 11Z"/></svg>
+                    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50"/></svg>
+                </button>
             </section>
         </main>
 
-        <footer class="site-footer" data-plane="paper">
-            <div class="page-width footer-inner">
-                <a class="footer-profile" href="#intro">
-                    <img src="assets/images/signature.webp" alt="Pawvelle" width="432" height="190" loading="lazy" data-reveal>
-                    <p data-i18n="footer.brand.desc">AI Agent Developer</p>
-                </a>
-                <nav aria-label="Footer navigation" data-i18n-aria="aria.footer">
-                    <a href="#about" data-i18n="nav.about">About Me</a>
-                    <a href="#selected-work" data-i18n="nav.selected">Selected Projects</a>
-                    <a href="#timeline" data-i18n="nav.timeline">Timeline</a>
-                    <a href="#tech-stack" data-i18n="nav.stack">Tech Stack</a>
-                </nav>
-                <span>© 2026 Pawvelle</span>
+        <footer class="site-footer" data-plane="linen">
+            <div class="footer-inner">
+                <div class="footer-index">
+                    <span data-i18n="footer.brand.desc">AI Agent Developer</span>
+                    <nav aria-label="Footer navigation" data-i18n-aria="aria.footer">
+                        <a href="#about" data-i18n="nav.about">About Me</a>
+                        <a href="#selected-work" data-i18n="nav.selected">Selected Projects</a>
+                        <a href="#timeline" data-i18n="nav.timeline">Timeline</a>
+                        <a href="#tech-stack" data-i18n="nav.stack">Tech Stack</a>
+                    </nav>
+                </div>
+                <div class="footer-wordmark" data-reveal lang="en"><span data-letters>Pawvelle</span></div>
+                <div class="footer-base">
+                    <span>© 2026 Pawvelle</span>
+                    <a href="#intro"><span data-i18n="aria.intro">Back to top</span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3M4 11l8-8 8 8"/></svg></a>
+                </div>
             </div>
         </footer>
     </div>
@@ -328,5 +340,6 @@
     <script src="assets/js/motion.js"></script>
     <script src="assets/js/lettering.js"></script>
     <script src="assets/js/field.js"></script>
+    <script src="assets/js/shapes.js"></script>
 </body>
 </html>

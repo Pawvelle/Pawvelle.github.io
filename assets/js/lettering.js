@@ -29,6 +29,7 @@
         const cuts = word.closest(".intro-motto") && faces[word.textContent];
         const scatter = word.matches(".intro-caption strong");
         const gather = !!word.closest(".contact-section");
+        const wordmark = word.closest(".footer-wordmark");
         let glyphs = [], frame, release, point, size, line, stacked;
 
         function reset() {
@@ -117,6 +118,13 @@
                 const dx = (px - x) / size;
                 const dy = (py - (row + .5) * line) / size;
                 const pressure = row === activeRow ? Math.exp(-10 * dx * dx - 3 * dy * dy) : 0;
+                // The colophon is set to the edges of the sheet. Lift its
+                // letters vertically rather than pushing the line outwards.
+                if (wordmark) {
+                    ink.style.transform = "translateY(" + (-pressure * .075) + "em)";
+                    ink.style.setProperty("--pressure", (pressure * 95) + "%");
+                    continue;
+                }
                 const space = row === activeRow ? -Math.tanh(4 * dx) * (close ? .045 : .105) : 0;
                 const y = pressure * (dy * (close ? .035 : .15) - lift);
                 const angle = pressure * (dx * 42 - 7) * (close ? .48 : 1);
@@ -166,7 +174,7 @@
         word.addEventListener("pointerdown", play);
         word.addEventListener("pointerup", event => {
             play(event);
-            if (event.pointerType !== "mouse") release = setTimeout(settle, cuts || scatter ? 430 : 115);
+            if (event.pointerType !== "mouse") release = setTimeout(settle, cuts || scatter || wordmark ? 430 : 115);
         });
         word.addEventListener("pointerleave", event => {
             if (event.pointerType === "mouse") settle();

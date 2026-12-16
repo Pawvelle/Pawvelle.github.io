@@ -26,7 +26,8 @@ the same files work on GitHub Pages. The [archive](./legacy/) is independent.
   [GitHub avatar](https://github.com/Pawvelle). **DREAM IN / CODE** is an
   adaptation, not a quote from the GitHub bio. Keep its two lines in English
   in both locales. Update the heading's accessible name and the lettering
-  map together when changing the words. The line beneath is bilingual.
+  map together when changing the words. The bilingual line beneath describes
+  what the agents do: plan tasks and use tools. Personal interests live in About.
   The short introduction uses the profile README and the portfolio's degree
   description. No GitHub requests are made on page load.
 
@@ -34,15 +35,18 @@ the same files work on GitHub Pages. The [archive](./legacy/) is independent.
 
 [Tokens and presets](./assets/css/motion.css) use two scales. The compact
 values apply through 680 px. The timeline changes layout at 800 px.
-The header always has the avatar, language switch and two-line menu.
-Without JavaScript the section links are exposed instead.
+The sticky header keeps the avatar, motto and Contact link in view. The four
+chapter links are centred from 760 px up. Below that, they move into a menu;
+Contact and the language switch stay directly accessible. The small Portfolio
+label only appears from 960 px. Without JavaScript the links are exposed and
+the language and menu buttons are hidden.
 
 | Level | Wide / compact | Use |
 | --- | --- | --- |
 | Micro | 190 / 190 ms | Button press, color and link feedback |
 | Component | 460 / 380 ms | Menu, language, month reel and arrows |
 | Section | 740 / 580 ms | Letter masks, technology marks and supporting copy |
-| Cinematic | 820 / 690 ms | Motto, photo, posters, dial, link orbit and closing signature |
+| Cinematic | 820 / 690 ms | Motto, photo, posters, dial and closing wordmark |
 
 Use the glide curve for reveals, settle for controls, exchange for the arrow
 and recoil for local letter and sticker feedback. A content beat is 68 / 54 ms,
@@ -89,6 +93,16 @@ a short step 44 / 28 ms, and chapter letters are staggered by 31 / 23 ms.
   Timeline progress follows a line 55% down the viewport; the desktop dial
   derives its dates from the articles' `time` elements. Rows of technology
   marks move in opposing directions. No pinned scroll path or wheel handling.
+- **Contact → footer.** The [six shapes](./assets/js/shapes.js) are SVGs in
+  real grid cells. Their transforms use cell widths and elapsed seconds. The
+  middle pair drops only through the space below the social links. At 680 px
+  and below, the lower row falls first. Tap a piece to lift it, or drag and
+  release it. Gravity, a lossy bounce and a damped horizontal spring return it
+  to its slot. Vertical touch scrolling stays native. Enter or Space on the
+  group starts a wave. No frame loop runs at rest, offscreen or on hidden tabs.
+  Reduced motion and forced colors leave a static row. The Pawvelle wordmark
+  uses the width of the footer, not the viewport, and lifts each letter
+  vertically so the outer letters don't cross the margins.
 - **Replay and fallback.** Intersection observers start entrances and reset
   them 120 px beyond the viewport to avoid flicker at the edge. The page
   defaults to fully visible text. Reduced motion removes entrance, scroll
@@ -98,8 +112,8 @@ a short step 44 / 28 ms, and chapter letters are staggered by 31 / 23 ms.
 The section palettes live on `data-plane` in [the layout](./assets/css/homepage.css).
 The header picks up the surface under its bottom edge. The page has one
 palette, independent of operating system preferences: paper → sky (About) → lilac (feature)
-→ peach (project posters) → mint (timeline) → butter (tools) → rose (contact)
-→ paper. Keep the featured artwork in its original 2:1 ratio.
+→ peach (project posters) → mint (timeline) → butter (tools) → linen
+(contact and footer). Keep the featured artwork in its original 2:1 ratio.
 
 ### Layout invariants
 
@@ -112,9 +126,9 @@ rotated labels during the entrance, not just after the animation settles.
 
 ### Quick verification
 
-1. Open the root without a hash. The only identity mark in the header is
-   the avatar. Test the GitHub destination, About chevron, skip link and
-   avatar home link. Verify the menu closes on Escape and returns focus.
+1. Open the root without a hash. Test the GitHub destination, About chevron,
+   skip link and avatar home link. Check navigation at 759 and 760 px.
+   Verify the menu closes on Escape and returns focus.
 2. Compare the two Ds, reverse the pointer quickly, then hold it still.
    Press on the field, pause it and switch languages.
    Check that the play label changes too. Scroll away and return. Move across
@@ -125,8 +139,11 @@ rotated labels during the entrance, not just after the animation settles.
    letter on each row of Selected Projects, then on Tech Stack. Check
    the separation from the cover, date, arrow and tool labels at 320, 390,
    680/681, 800/801, 1024 and 1440 px. Repeat after a language change.
-5. Test the OS dark preference (same colors), reduced motion and disabled
-   scripts. Check there is no horizontal overflow.
+5. Follow [Contact](http://127.0.0.1:4175/#contact). Check the email, GitHub,
+   five social links and the shape interactions. Change languages at the end
+   of the page, then use Back to top.
+6. Test the OS dark preference (same colors), reduced motion (also switch it
+   on mid-bounce) and disabled scripts. Check there is no horizontal overflow.
 
 ### Local assets
 
