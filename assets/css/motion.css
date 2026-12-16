@@ -28,7 +28,7 @@
 }
 
 /* State changes don't depend on animation. */
-.primary-nav a::after, .footer-inner nav a::after {
+.footer-inner nav a::after {
     position: absolute;
     content: "";
     inset: auto 0 6px;
@@ -37,34 +37,16 @@
     transform-origin: right;
     transform: scaleX(0);
 }
-.primary-nav a[aria-current]::after, .primary-nav a:focus-visible::after, .footer-inner nav a:focus-visible::after {
+.footer-inner nav a:focus-visible::after {
     transform-origin: left;
     transform: scaleX(1);
 }
 .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(3.75px) rotate(45deg); }
 .menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
 .utility-button:active, .contact-socials a:active { background: var(--surface); }
-@media (max-width: 800px) {
-    .has-menu .primary-nav a::after { display: none; }
-}
-@media (min-width: 801px) {
-    .primary-nav::before {
-        position: absolute;
-        content: "";
-        left: 0;
-        bottom: 6px;
-        width: 1px;
-        height: 2px;
-        background: var(--ink);
-        transform-origin: left;
-        transform: translateX(var(--section-x, 0px)) scaleX(var(--section-width, 0));
-    }
-    .has-menu .primary-nav a[aria-current]::after { display: none; }
-}
-
 @media (hover: hover) and (pointer: fine) {
-    .primary-nav a:hover::after, .footer-inner nav a:hover::after { transform: scaleX(1); transform-origin: left; }
-    .utility-button:hover, .contact-socials a:hover { background-color: var(--surface); }
+    .footer-inner nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+    .has-menu .primary-nav a:hover, .utility-button:hover, .contact-socials a:hover { background-color: var(--surface); }
     .outline-button:hover, .project-feature-card:hover .project-link { background-color: var(--ink); border-color: var(--ink); color: var(--canvas); }
     .solid-button:hover { background-color: #39d682; }
 }
@@ -75,29 +57,40 @@
     .site-header, .field-toggle, .solid-button, .outline-button, .utility-button, .contact-socials a, .project-link {
         transition: background-color var(--micro), color var(--micro), border-color var(--micro), transform var(--micro) var(--settle);
     }
-    .primary-nav::before, .primary-nav a::after, .footer-inner nav a::after, .menu-toggle span,
-    .arrow, .contact-socials img, .lang-toggle svg {
+    .primary-nav a { transition: background-color var(--micro); }
+    .footer-inner nav a::after, .menu-toggle span,
+    .arrow, .contact-socials img {
         transition: transform var(--component) var(--glide);
     }
     .solid-button:active, .outline-button:active, .utility-button:active { transform: scale(.97); }
 
-    /* The bio is the entrance. No overlay, scroll lock or JS reveal gate. */
+    /* The motto is the entrance. No overlay, scroll lock or JS reveal gate. */
     .intro-motto [data-letters] {
         animation: speak var(--cinematic) var(--glide) var(--delay, 0ms) backwards;
     }
-    .intro-motto > [data-letters]:nth-of-type(2) { --delay: calc(1.5 * var(--beat)); }
-    .intro-motto > [data-letters]:nth-of-type(3) { --delay: calc(3 * var(--beat)); }
-    .intro-motto > [data-letters]:nth-of-type(4) { --delay: calc(4 * var(--beat)); }
+    .motto-line [data-letters] + [data-letters] { --delay: calc(1.5 * var(--beat)); }
+    .motto-line + .motto-line [data-letters] { --delay: calc(3 * var(--beat)); }
     .motto-star {
         animation: bloom var(--section) var(--recoil) calc(7 * var(--beat)) backwards;
         transition: transform var(--component) var(--recoil);
     }
     .motto-star:is(:hover, :active) { transform: scale(1.09) rotate(36deg); }
+    .motto-star svg { transition: translate var(--component) var(--recoil); }
+    .motto-line [data-letters]:has(.picked) + .motto-star svg { translate: .075em 0; }
     .intro-caption { animation: rise var(--section) var(--glide) calc(5 * var(--beat)) backwards; }
     .intro-caption strong::before {
         transform: scaleX(var(--highlight, 1));
         animation: mark-phrase var(--component) var(--glide) calc(8 * var(--beat)) backwards;
+        transition: opacity var(--micro);
     }
+    .intro-caption .scatter::before { opacity: 0; }
+    .intro-caption .glyph { color: #006d39; }
+    .intro-caption .scatter .glyph {
+        color: color-mix(in srgb, var(--pigment) 73%, var(--ink));
+        transform: translateY(-.38em) rotate(-16deg) scale(1.12);
+    }
+    .intro-caption .scatter .glyph:nth-child(even) { transform: translateY(.31em) rotate(14deg); }
+    .intro-caption .scatter .glyph:nth-child(3n) { transform: translateY(-.1em) rotate(9deg) scale(.9); }
     .github-button:not(:focus-visible), .about-jump:not(:focus-visible) {
         animation: rise var(--section) var(--glide) calc(6 * var(--beat)) backwards;
     }
@@ -144,12 +137,29 @@
     .bloom .wink { transform-origin: 10px -5px; transition: transform var(--micro) var(--settle); }
     .is-held .bloom, .contact-section .bloom:is(:hover, :active) { transform: rotate(26deg) scale(1.12); }
     .is-held .bloom .wink { transform: rotate(90deg) scale(.55, 1.35); }
-    .arrived .sparkles path {
+    .sparkles path {
         transform-box: fill-box;
         transform-origin: center;
-        animation: bloom var(--section) var(--recoil) calc(4 * var(--beat)) backwards;
+        transition: rotate var(--section) var(--glide), scale var(--component) var(--recoil),
+                    translate var(--component) var(--glide), fill var(--component) var(--settle);
     }
-    .arrived .sparkles path + path { animation-delay: calc(6 * var(--beat)); }
+    .arrived .sparkles path { animation: bloom var(--section) var(--recoil) calc(4 * var(--beat)) backwards; }
+    .arrived .sparkles path + path {
+        animation-delay: calc(6 * var(--beat));
+        transition-delay: var(--beat);
+    }
+    .sparkles.twinkle path {
+        rotate: 112deg;
+        scale: 1.16;
+        translate: 3% -4%;
+        fill: #ff884d;
+    }
+    .sparkles.twinkle path + path {
+        rotate: -145deg;
+        scale: 1.23;
+        translate: 5% 8%;
+        fill: #fffbe6;
+    }
     .contact-section .arrived .bloom { animation: bloom var(--section) var(--recoil) backwards; }
     .orbit-field, .pointer-field { opacity: var(--dissolve, 1); }
     .pointer-field:not([hidden]) { animation: appear var(--section) var(--settle) calc(4 * var(--beat)) backwards; }
@@ -220,7 +230,6 @@
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
     .header-brand:hover img { transform: scale(1.12) rotate(-8deg); }
-    .lang-toggle:hover svg { transform: rotate(-21deg); }
     .about-jump:hover .arrow, .about-actions a:hover .arrow { transform: translateY(3px); }
     .github-button:hover .arrow, .contact-actions a:hover .arrow, .project-rail-card:hover .arrow { transform: translate(2px, -2px); }
     .project-feature-card:hover .project-link .arrow { animation: exchange var(--component) var(--exchange); }
@@ -239,7 +248,7 @@
 @media (prefers-reduced-motion: no-preference) {
     .technology-grid li:active, .project-rail-card:active .poster-art { transform: scale(.95); }
 }
-@media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
     .site-header + main::after { transition: opacity var(--micro); }
     .has-menu .primary-nav {
         clip-path: inset(0 0 100%);
@@ -249,6 +258,8 @@
     .menu-toggle[aria-expanded="true"] + .primary-nav a {
         animation: rise var(--component) var(--glide) calc(var(--i) * var(--step)) backwards;
     }
+}
+@media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
     .project-rail-item.arrived .project-rail-card { animation-delay: 0s; }
     .technology-grid li.arrived { animation-delay: calc(var(--i) * var(--step)); }
 }
@@ -302,7 +313,7 @@
 
 /* A temporary, non-semantic ink layer. The original word still sets the line. */
 [data-letters] { display: inline-block; position: relative; vertical-align: top; white-space: nowrap; }
-[data-letters].is-playing { color: transparent; }
+[data-letters].is-playing, .intro-caption strong.is-playing { color: transparent; }
 .glyph {
     position: absolute;
     top: 0;
@@ -323,6 +334,62 @@
     .tech-section .is-setting .glyph { animation-name: stretch-letter; }
     .contact-section .is-setting .glyph { animation-name: gather-letter; }
 }
+
+/* The ink may leave its slot. Selection and pointer hit-testing never do. */
+.motto-line .is-playing { z-index: 1; }
+.motto-line .glyph {
+    --rise: -.115em;
+    transform-origin: center;
+    transform: translateX(var(--shift, 0px));
+    transition: transform var(--component) var(--recoil), color var(--micro),
+                text-shadow var(--micro), -webkit-text-stroke-width var(--micro);
+}
+.motto-line .glyph[data-face="selection"] { --rise: -.09em; }
+.motto-line + .motto-line .glyph { --rise: .028em; }
+/* Optical offsets for the outlined C and the italic M's overhanging foot. */
+.motto-line .glyph[data-face="outline"] { --bearing: -.085em; }
+.motto-line .glyph[data-glyph="M"] { --bearing: .025em; }
+.motto-line .picked {
+    z-index: 1;
+    color: var(--pigment);
+    transform: translate(var(--bearing, 0px), var(--rise)) rotate(var(--tilt)) scale(var(--wide), var(--tall));
+}
+.motto-line .picked.pressed {
+    transform: translateY(.025em) rotate(calc(var(--tilt) * -.5)) scale(1.2, .87);
+    transition-duration: var(--micro);
+}
+.glyph[data-face="selection"]::after, .glyph[data-face="italic"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--micro) var(--settle);
+}
+.glyph[data-face="selection"]::after {
+    inset: .012em -.018em;
+    border: max(1.5px, .012em) dashed;
+    border-radius: .06em;
+}
+.glyph[data-face="italic"]::after {
+    content: attr(data-glyph);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: italic 700 1.02em/1 Georgia, "Times New Roman", serif;
+    translate: -.035em .01em;
+}
+.glyph[data-face="italic"]::before { transition: opacity var(--micro) var(--settle); }
+.glyph[data-face="italic"].picked::before { opacity: 0; }
+.glyph.picked::after { opacity: 1; }
+.glyph[data-face="echo"].picked {
+    text-shadow: .028em .028em var(--paper), .053em .053em var(--ink);
+}
+.glyph[data-face="outline"].picked {
+    -webkit-text-fill-color: var(--paper);
+    -webkit-text-stroke: .025em var(--pigment);
+    text-shadow: .036em .036em var(--pigment);
+}
+
 @keyframes drop-letter {
     from { clip-path: inset(0 0 100%); color: var(--pigment); transform: translateY(.14em) rotate(var(--lean)) scaleY(.66); }
     55% { clip-path: inset(-15%); color: var(--ink); transform: translateY(-.016em) scaleY(1.02); }
@@ -342,5 +409,5 @@
 
 @media (forced-colors: active) {
     .orbit-field, .pointer-field, .glyph { display: none; }
-    [data-letters].is-playing { color: CanvasText; }
+    [data-letters].is-playing, .intro-caption strong.is-playing { color: CanvasText; }
 }

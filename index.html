@@ -25,6 +25,11 @@
                     <img src="assets/images/avatar.webp" alt="" width="40" height="40">
                 </a>
 
+                <div class="header-tools">
+                    <button class="utility-button lang-toggle" type="button" data-lang-toggle aria-label="中文 · Switch language" title="Switch language">
+                        <span data-lang-label>中文</span>
+                    </button>
+                </div>
                 <button class="utility-button menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu" data-i18n-aria="aria.menu">
                     <span></span><span></span>
                 </button>
@@ -35,13 +40,6 @@
                     <a href="#tech-stack" data-i18n="nav.stack">Tech Stack</a>
                     <a href="#contact" data-i18n="nav.contact">Contact</a>
                 </nav>
-
-                <div class="header-tools">
-                    <button class="utility-button lang-toggle" type="button" data-lang-toggle aria-label="中文 · Switch language" title="Switch language">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 9h18M3 15h18"/></svg>
-                        <span data-lang-label>中文</span>
-                    </button>
-                </div>
             </div>
         </header>
 
@@ -49,19 +47,19 @@
             <section class="intro-section" id="intro" tabindex="-1" aria-labelledby="motto">
                 <canvas class="orbit-field" aria-hidden="true"></canvas>
                 <div class="intro-copy">
-                    <h1 class="intro-motto" id="motto" lang="en" aria-label="dreaming, coding, and drifting ✧">
-                        <span data-letters>DREAMING,</span> <br class="break-small">
-                        <span data-letters>CODING,</span> <br class="break-wide">
-                        <span data-letters>AND</span> <br class="break-small">
-                        <span data-letters>DRIFTING</span>
-                        <span class="motto-star" aria-hidden="true">
-                            <svg viewBox="0 0 110 110">
-                                <path fill="currentColor" fill-rule="evenodd" d="M50 0C59 36 66 44 102 53C67 61 59 70 50 106C42 70 34 61 0 53C34 44 42 36 50 0ZM50 33Q45 47 31 53Q45 59 50 73Q56 59 70 53Q56 47 50 33Z"/>
-                                <path fill="#ff9861" d="M94 1Q95 16 110 17Q95 19 94 34Q92 19 77 17Q92 16 94 1Z"/>
-                            </svg>
+                    <h1 class="intro-motto" id="motto" lang="en" aria-label="Dream in code ✧">
+                        <span class="motto-line"><span data-letters>DREAM</span> <span data-letters>IN</span></span>
+                        <span class="motto-line">
+                            <span data-letters>CODE</span>
+                            <span class="motto-star" aria-hidden="true">
+                                <svg viewBox="0 0 110 110">
+                                    <path fill="currentColor" fill-rule="evenodd" d="M50 0C59 36 66 44 102 53C67 61 59 70 50 106C42 70 34 61 0 53C34 44 42 36 50 0ZM50 33Q45 47 31 53Q45 59 50 73Q56 59 70 53Q56 47 50 33Z"/>
+                                    <path fill="#ff9861" d="M94 1Q95 16 110 17Q95 19 94 34Q92 19 77 17Q92 16 94 1Z"/>
+                                </svg>
+                            </span>
                         </span>
                     </h1>
-                    <p class="intro-caption"><span data-i18n="intro.build">I build</span> <strong data-i18n="intro.agents">AI agents</strong><span data-i18n="intro.explore"> and explore LLMs.</span></p>
+                    <p class="intro-caption"><span data-i18n="intro.drift">I drift between</span> <strong data-i18n="intro.agents">AI agents</strong><span data-i18n="intro.anime"> and anime.</span></p>
                     <a class="solid-button github-button" href="https://github.com/Pawvelle" target="_blank" rel="noopener">
                         <img src="assets/icons/marks/github.svg" width="24" height="24" alt="">
                         <span data-i18n="intro.github">Visit my GitHub</span>
@@ -120,6 +118,7 @@
                         <h2 class="section-title" data-reveal>
                             <span data-letters data-i18n="selected.title">Selected Projects</span>
                             <svg class="sparkles" viewBox="0 0 144 130" aria-hidden="true" stroke="none">
+                                <rect width="144" height="130" fill="transparent"/>
                                 <path fill="#fffbe6" d="M55 0C56 34 68 46 102 54C64 55 53 65 47 102C43 67 34 57 0 49C36 45 47 34 55 0Z"/>
                                 <path fill="#ff884d" d="M111 64Q112 91 144 99Q114 99 108 130Q106 101 76 95Q104 94 111 64Z"/>
                             </svg>

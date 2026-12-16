@@ -163,6 +163,30 @@
         window.addEventListener("blur", rest);
     }
 
+    function setupSparkles() {
+        const stars = feature.querySelector(".sparkles");
+        let release;
+        const rest = () => {
+            clearTimeout(release);
+            stars.classList.remove("twinkle");
+        };
+        stars.addEventListener("pointerenter", event => {
+            if (!reduced.matches && event.pointerType === "mouse") stars.classList.add("twinkle");
+        });
+        stars.addEventListener("pointerleave", event => {
+            if (event.pointerType === "mouse") rest();
+        });
+        stars.addEventListener("pointerdown", event => {
+            if (reduced.matches || event.pointerType === "mouse") return;
+            clearTimeout(release);
+            stars.classList.add("twinkle");
+            release = setTimeout(rest, 740);
+        });
+        stars.addEventListener("pointercancel", rest);
+        reduced.addEventListener("change", rest);
+        window.addEventListener("blur", rest);
+    }
+
     const reveals = document.querySelectorAll("[data-reveal], .project-rail-body, .contact-socials, .month-dial");
     function configure() {
         entrance?.disconnect();
@@ -224,6 +248,7 @@
     if ("ResizeObserver" in window) new ResizeObserver(schedule).observe(document.querySelector("main"));
     reduced.addEventListener("change", configure);
     setupPortrait();
+    setupSparkles();
     typeset();
     configure();
 })();

@@ -2,15 +2,39 @@
 // ranges so the font, selection, line length and accessible name stay intact.
 (() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
+    // Art direction belongs to each position, not just the character: the D
+    // in DREAM is a selection, the one in CODE changes to an italic cut.
+    // [treatment, ink, tilt in degrees, width, height]
+    const faces = {
+        DREAM: [
+            ["selection", "#35d782", 11, 1.19, 1.22],
+            ["italic", "#ff6868", -12, 1.07, 1.25],
+            ["echo", "#579eff", 9, 1.14, 1.20],
+            ["solid", "#fa6bb1", -13, 1.12, 1.30],
+            ["italic", "#ffbc0d", 8, .99, 1.22]
+        ],
+        IN: [
+            ["solid", "#9065f6", -16, 1.45, 1.30],
+            ["selection", "#ff7853", 12, 1.15, 1.18]
+        ],
+        CODE: [
+            ["outline", "#9065f6", -14, 1.24, 1.20],
+            ["selection", "#ff76b7", 9, 1.13, 1.13],
+            ["italic", "#579eff", -9, 1.11, 1.22],
+            ["echo", "#32cf87", 11, 1.09, 1.16]
+        ]
+    };
+
     function setup(word) {
-        const motto = word.closest(".intro-motto");
+        const cuts = word.closest(".intro-motto") && faces[word.textContent];
+        const scatter = word.matches(".intro-caption strong");
         const gather = !!word.closest(".contact-section");
         let glyphs = [], frame, release, point, size, line, stacked;
 
         function reset() {
             cancelAnimationFrame(frame);
             clearTimeout(release);
-            word.classList.remove("is-playing", "is-setting");
+            word.classList.remove("is-playing", "is-setting", "scatter");
             glyphs.forEach(({ ink }) => ink.remove());
             glyphs = [];
             frame = null;
@@ -46,7 +70,16 @@
                 ink.style.top = (row * line) + "px";
                 const left = (rect.left - bounds.left) / scale;
                 ink.style.left = left + "px";
-                glyphs.push({ ink, row, x: left + rect.width / (2 * scale) });
+                const right = left + rect.width / scale;
+                if (cuts) {
+                    const [face, color, tilt, wide, tall] = cuts[glyphs.length];
+                    ink.dataset.face = face;
+                    ink.style.setProperty("--pigment", color);
+                    ink.style.setProperty("--tilt", tilt + "deg");
+                    ink.style.setProperty("--wide", wide);
+                    ink.style.setProperty("--tall", tall);
+                }
+                glyphs.push({ ink, row, right, x: (left + right) / 2 });
             }
             word.append(...glyphs.map(({ ink }) => ink));
             word.classList.add("is-playing");
@@ -54,14 +87,30 @@
 
         function respond() {
             frame = null;
+            if (scatter) {
+                word.classList.add("scatter");
+                return;
+            }
             const bounds = word.getBoundingClientRect();
             const scale = bounds.width / parseFloat(getComputedStyle(word).width);
             const px = (point.clientX - bounds.left) / scale;
             const py = (point.clientY - bounds.top) / scale;
+            if (cuts) {
+                // Hit the original advances, not the moving outlines. Crossing
+                // a serif or a rotated corner must not retrigger the effect.
+                const index = glyphs.findIndex(glyph => px < glyph.right);
+                const selected = index < 0 ? glyphs.length - 1 : index;
+                glyphs.forEach(({ ink }, i) => {
+                    ink.classList.toggle("picked", i === selected);
+                    ink.classList.toggle("pressed", i === selected && !!point.buttons);
+                    ink.style.setProperty("--shift", (Math.sign(i - selected) * .15) + "em");
+                });
+                return;
+            }
             const activeRow = Math.floor(py / line);
             // Give the whole line some room on either side of the lifted ink.
             // A local push alone would just squeeze the next pair of letters.
-            const close = (stacked && activeRow > 0) || (motto && bounds.top > motto.getBoundingClientRect().top + 1);
+            const close = stacked && activeRow > 0;
             const lift = close ? .05 : point.buttons ? .21 : .135;
             const expansion = close ? .055 : .15;
             for (const { ink, x, row } of glyphs) {
@@ -90,9 +139,12 @@
             if (!glyphs.length || word.classList.contains("is-setting")) return;
             cancelAnimationFrame(frame);
             frame = null;
+            word.classList.remove("scatter");
             for (const { ink } of glyphs) {
                 ink.style.transform = "";
                 ink.style.removeProperty("--pressure");
+                ink.style.removeProperty("--shift");
+                ink.classList.remove("picked", "pressed");
             }
             clearTimeout(release);
             release = setTimeout(reset, 520);
@@ -113,11 +165,11 @@
         word.addEventListener("pointermove", play);
         word.addEventListener("pointerdown", play);
         word.addEventListener("pointerup", event => {
-            if (event.pointerType === "touch") release = setTimeout(settle, 115);
-            else play(event);
+            play(event);
+            if (event.pointerType !== "mouse") release = setTimeout(settle, cuts || scatter ? 430 : 115);
         });
         word.addEventListener("pointerleave", event => {
-            if (event.pointerType !== "touch") settle();
+            if (event.pointerType === "mouse") settle();
         });
         word.addEventListener("pointercancel", reset);
         window.addEventListener("resize", reset);
@@ -127,5 +179,5 @@
         document.fonts?.addEventListener("loadingdone", reset);
     }
 
-    document.querySelectorAll("[data-letters]").forEach(setup);
+    document.querySelectorAll("[data-letters], .intro-caption strong").forEach(setup);
 })();

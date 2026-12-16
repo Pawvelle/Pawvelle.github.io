@@ -16,9 +16,9 @@ const I18N = {
         "nav.contact": "Contact",
         "nav.about": "About Me",
         "aria.about": "Scroll to About Me",
-        "intro.build": "I build",
+        "intro.drift": "I drift between",
         "intro.agents": "AI agents",
-        "intro.explore": " and explore LLMs.",
+        "intro.anime": " and anime.",
         "intro.github": "Visit my GitHub",
         "about.hello": "Hi, I’m Pawvelle.",
         "about.bio": "I’m a Computer Science and Technology undergraduate building AI agents. I’m curious about how language models reason, use tools, and interact with people.",
@@ -75,9 +75,9 @@ const I18N = {
         "nav.contact": "联系",
         "nav.about": "关于我",
         "aria.about": "向下滚动到关于我",
-        "intro.build": "我开发",
+        "intro.drift": "我在",
         "intro.agents": "AI 智能体",
-        "intro.explore": "，探索大语言模型。",
+        "intro.anime": "和动漫之间漫游。",
         "intro.github": "访问我的 GitHub",
         "about.hello": "嗨，我是 Pawvelle。",
         "about.bio": "我是一名计算机科学与技术专业的本科生，平时在做 AI 智能体开发。我很好奇，大语言模型是怎么推理、使用工具，又是怎么和人交流的。",
@@ -198,7 +198,6 @@ langToggles.forEach((button) => {
 
 (function setupNavigation() {
     const menu = document.querySelector(".menu-toggle");
-    const compact = matchMedia("(max-width: 800px)");
     const nav = document.querySelector(".primary-nav");
     const links = [...nav.querySelectorAll("a")];
     const sections = links.map((link) => document.querySelector(link.hash));
@@ -207,16 +206,7 @@ langToggles.forEach((button) => {
 
     function setMenu(open) {
         menu.setAttribute("aria-expanded", String(open));
-        nav.toggleAttribute("inert", compact.matches && !open);
-    }
-
-    function placeIndicator() {
-        if (compact.matches) return;
-        const link = links[active];
-        const width = link?.offsetWidth || 0;
-        const x = link?.offsetLeft || 0;
-        nav.style.setProperty("--section-width", width);
-        nav.style.setProperty("--section-x", x + "px");
+        nav.toggleAttribute("inert", !open);
     }
 
     function update() {
@@ -238,7 +228,6 @@ langToggles.forEach((button) => {
         links[active]?.removeAttribute("aria-current");
         links[current]?.setAttribute("aria-current", "location");
         active = current;
-        placeIndicator();
     }
 
     function schedule() {
@@ -248,7 +237,7 @@ langToggles.forEach((button) => {
     const isOpen = () => menu.getAttribute("aria-expanded") === "true";
     menu.addEventListener("click", () => setMenu(!isOpen()));
     siteHeader.addEventListener("click", (event) => {
-        if (isOpen() && event.target.closest("a")) setMenu(false);
+        if (isOpen() && event.target.closest("a, [data-lang-toggle]")) setMenu(false);
     });
     // Touch WebKit needs a listener on the backdrop owner to synthesize a click.
     document.querySelector("main").addEventListener("click", () => {
@@ -261,13 +250,8 @@ langToggles.forEach((button) => {
         }
     });
     document.addEventListener("focusin", (event) => {
-        if (isOpen() && !siteHeader.contains(event.target)) setMenu(false);
+        if (isOpen() && !nav.contains(event.target) && event.target !== menu) setMenu(false);
     });
-    compact.addEventListener("change", () => {
-        setMenu(false);
-        placeIndicator();
-    });
-    if ("ResizeObserver" in window) new ResizeObserver(placeIndicator).observe(nav);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     window.addEventListener("pawvelle:language", schedule);
