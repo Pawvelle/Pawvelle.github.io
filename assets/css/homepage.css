@@ -877,9 +877,12 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
 .site-footer { overflow: clip; }
 /* Let main clip both the falling shapes and the tech scenery, not the seam between them. */
 .contact-section {
+    /* Pass through to the negative-z shape row without blocking its hover or drag. */
+    pointer-events: none;
     padding-top: clamp(56px, min(7vw, 9svh), 126px);
     min-height: calc(100svh - var(--header-height) - 26vw);
 }
+.contact-section > :not(.shape-row) { pointer-events: auto; }
 .contact-section h2 {
     margin-top: auto;
     font-weight: 550;
