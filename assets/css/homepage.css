@@ -328,13 +328,13 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
    selectable text run, including while a shape is moving behind it. */
 @supports (mix-blend-mode: difference) and (filter: invert(1)) {
     @media (forced-colors: none) {
-        .about-copy h2, .feature-stage h2, .contact-section h2 {
+        .about-copy h2, .feature-stage h2, .tech-section h2, .contact-section h2 {
             --ink: black;
             color: var(--ink);
             mix-blend-mode: difference;
         }
         /* Keep dark ink as the underlying print / high-contrast fallback. */
-        :is(.about-copy, .feature-stage, .contact-section) h2 [data-letters] {
+        :is(.about-copy, .feature-stage, .tech-section, .contact-section) h2 [data-letters] {
             filter: invert(1);
         }
     }
@@ -839,21 +839,7 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
     align-items: center;
     justify-items: center;
 }
-.tech-section h2 { position: relative; grid-area: 2 / 1 / 3 / -1; font-size: min(15.4vw, 216px); }
-.tech-overlap {
-    --ink: #00594d;
-    position: absolute;
-    inset: 0;
-    clip-path: url(#tech-overlap);
-    color: var(--ink);
-    pointer-events: none;
-    user-select: none;
-    white-space: nowrap;
-}
-.tech-overlap.is-playing { color: transparent; }
-@media (forced-colors: active) {
-    .tech-overlap { display: none; }
-}
+.tech-section h2 { grid-area: 2 / 1 / 3 / -1; font-size: min(15.4vw, 216px); }
 .technology-grid { display: contents; }
 .technology-grid li:nth-child(-n+5) { grid-row: 1; }
 .technology-grid li:nth-child(n+6) { grid-row: 3; }
