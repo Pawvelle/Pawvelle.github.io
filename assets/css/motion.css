@@ -505,12 +505,11 @@
         animation: scenery-enter 1.6s cubic-bezier(.16, 1, .3, 1) var(--enter, 0s) backwards;
     }
     @keyframes scenery-enter {
-        0% { scale: .35; filter: blur(14px); opacity: 0; }
-        30% { filter: blur(7px); opacity: 1; }
-        55% { scale: 1.025; filter: blur(3px); }
-        78% { scale: 1.008; filter: blur(1px); }
-        92% { filter: blur(.3px); }
-        100% { scale: 1; filter: blur(0); opacity: 1; }
+        0% { scale: .35; opacity: 0; }
+        30% { opacity: 1; }
+        55% { scale: 1.025; }
+        78% { scale: 1.008; }
+        100% { scale: 1; opacity: 1; }
     }
     @keyframes float-x {
         0%, 100% { transform: translateX(0); }
@@ -531,9 +530,9 @@
         animation: piece-enter 1.1s cubic-bezier(.22, 1, .36, 1) calc(var(--i) * 70ms) backwards;
     }
     @keyframes piece-enter {
-        from { scale: .5; filter: blur(7px); opacity: 0; }
-        55% { filter: blur(2px); opacity: 1; }
-        to { scale: 1; filter: blur(0); opacity: 1; }
+        from { scale: .5; opacity: 0; }
+        55% { opacity: 1; }
+        to { scale: 1; opacity: 1; }
     }
     .gallery-controls button, .project-rail-card {
         transition: translate var(--component) var(--glide), background-color var(--micro) var(--settle);
