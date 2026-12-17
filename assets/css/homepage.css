@@ -346,15 +346,15 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
 /* Intro: the dot field recedes on the same paper as the portrait. */
 .intro-section, .contact-section {
     position: relative;
-    isolation: isolate;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    overflow: clip;
 }
 .intro-section {
+    isolation: isolate;
+    overflow: clip;
     --arc: clamp(36px, 6.5svh, 94px);
     /* Keep the next section's parallax shapes behind the entire hero. */
     background: var(--paper);
@@ -873,10 +873,10 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
     --trim: max(18px, 2vw);
     --rule: 1px solid #312f3280;
     padding-inline: var(--trim);
-    overflow: clip;
 }
+.site-footer { overflow: clip; }
+/* Let main clip both the falling shapes and the tech scenery, not the seam between them. */
 .contact-section {
-    background: var(--paper);
     padding-top: clamp(56px, min(7vw, 9svh), 126px);
     min-height: calc(100svh - var(--header-height) - 26vw);
 }
