@@ -162,6 +162,18 @@
         window.addEventListener("blur", rest);
     }
 
+    // Watch the fixed anchors, never the drifting artwork. Each chapter
+    // keeps its original stacking order and the entrance plays only once.
+    if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(entries => {
+            for (const { target, isIntersecting } of entries) {
+                target.classList.toggle("offstage", !isIntersecting);
+                if (isIntersecting) target.classList.add("entered");
+            }
+        }, { rootMargin: "140px 0px" });
+        scenery.forEach(node => observer.observe(node));
+    }
+
     // Observe the stationary track, not cards that wrap across the viewport.
     const reveals = document.querySelectorAll("[data-reveal], .contact-socials, .month-dial");
     function configure() {

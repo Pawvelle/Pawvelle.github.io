@@ -225,7 +225,6 @@ langToggles.forEach((button) => {
             if (section.getBoundingClientRect().top <= innerHeight * .36) current = index;
         });
         if (atEnd) current = links.length - 1;
-        siteHeader.classList.toggle("is-scrolled", window.scrollY > 12);
         // The full footer menu takes over at the end of the document.
         siteHeader.classList.toggle("at-end", atEnd);
         if (current === active) return;

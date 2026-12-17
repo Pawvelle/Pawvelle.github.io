@@ -116,8 +116,9 @@ a short step 44 / 28 ms, and chapter letters are staggered by 31 / 23 ms.
   follows the SVG outline, and four circles form the clover. An off-centre
   drag transfers rotation through a temporary joint. Pieces may rest anywhere:
   no spring pulls them back into slots. Tap one, or use Enter/Space on the
-  group. Fixed 1/120 s steps, a 50 ms catch-up limit and bounded impulses keep
-  fast drags stable. The loop stops at rest, offscreen and on hidden tabs.
+  group. Hover strength falls off from the centre to the edge. Matching
+  pairs can pop and exchange colours. Fixed 1/180 s steps and bounded drag
+  speed keep the simulation stable. It pauses offscreen and on hidden tabs.
   When reduced motion is requested or the engine fails, a static SVG row
   remains. Forced colors omit this decoration. The wordmark reacts vertically
   so that its first and last letters never move beyond the margins.
@@ -177,7 +178,7 @@ is vendored unmodified from [matter-js](https://www.npmjs.com/package/matter-js/
 under the [MIT license](./assets/vendor/matter.LICENSE.txt). It is requested
 only by the closing scene, never from a third-party host. To update it, take
 `build/matter.min.js` and `LICENSE` from the release archive, update the
-version in the loader and retest collisions, drag cancellation and sleep.
+version in the loader and retest collisions, drag cancellation and pausing.
 
 The [fonts](./assets/fonts/) are local WOFF2 subsets licensed under the
 adjacent SIL OFL licenses. [Google Sans Flex](https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght@144,70..110,660&display=swap&text=ABCDEFGHIJKLMNOPQRSTUVWXYZ%2C.%20!%3F)

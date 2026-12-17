@@ -2,6 +2,93 @@
 // ranges so the font, selection, line length and accessible name stay intact.
 (() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
+    // The Labs pill has two independent springs: expanding ends and a
+    // brief vertical pinch. Only the backdrop changes, never the hit area.
+    function liquidPill(link) {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        const path = document.createElementNS(svg.namespaceURI, "path");
+        svg.classList.add("pill-fill");
+        svg.setAttribute("aria-hidden", "true");
+        svg.append(path);
+        link.prepend(svg);
+
+        let width, height, frame, last;
+        let edge = 0, speed = 0, pinch = 0, pinchSpeed = 0, target = 0;
+        function draw() {
+            const radius = height / 2;
+            const handle = radius * .5556;
+            const corner = radius - handle;
+            const right = width - radius;
+            const end = width - edge;
+            const bend = corner + .75 * edge + .12 * pinch;
+            const dip = pinch / 2;
+            path.setAttribute("d", `M${edge} ${radius}
+                C${edge} ${bend} ${corner} ${dip} ${radius} 0
+                C${radius + handle} ${-dip} ${right - handle} ${-dip} ${right} 0
+                C${right + handle} ${dip} ${end} ${bend} ${end} ${radius}
+                C${end} ${height - bend} ${right + handle} ${height - dip} ${right} ${height}
+                C${right - handle} ${height + dip} ${radius + handle} ${height + dip} ${radius} ${height}
+                C${corner} ${height - dip} ${edge} ${height - bend} ${edge} ${radius}Z`);
+        }
+        function tick(now) {
+            const dt = Math.min((now - last) / 1000, 1 / 30);
+            last = now;
+            speed += (410 * (target - edge) - (target ? 9.28 : 27.21) * speed) * dt;
+            pinchSpeed += (-350 * pinch - 9.15 * pinchSpeed) * dt;
+            edge += speed * dt;
+            pinch += pinchSpeed * dt;
+            if (Math.abs(speed) + Math.abs(pinchSpeed) < .02 && Math.abs(target - edge) + Math.abs(pinch) < .002) {
+                frame = null;
+                edge = target;
+                pinch = speed = pinchSpeed = 0;
+            } else frame = requestAnimationFrame(tick);
+            draw();
+        }
+        function update() {
+            const next = !reduced.matches && link.matches(":hover, :focus-visible") ? -width / 82 : 0;
+            if (next === target) return;
+            pinchSpeed += 80 * Math.sign(next - target);
+            target = next;
+            if (!frame) {
+                last = performance.now();
+                frame = requestAnimationFrame(tick);
+            }
+        }
+        function measure() {
+            width = link.offsetWidth;
+            height = link.offsetHeight;
+            draw();
+            update();
+        }
+        measure();
+        new ResizeObserver(measure).observe(link);
+        for (const type of ["mouseenter", "mouseleave", "focus", "blur"]) link.addEventListener(type, update);
+        reduced.addEventListener("change", update);
+    }
+
+    for (const link of document.querySelectorAll(".contact-actions a")) {
+        const text = link.firstChild;
+        const label = document.createElement("span");
+        label.className = "contact-label";
+        const word = document.createElement("span");
+        word.className = "contact-word";
+        label.setAttribute("aria-hidden", "true");
+        for (const [index, char] of [...text.textContent].entries()) {
+            const letter = document.createElement("span");
+            const face = document.createElement("span");
+            face.textContent = char;
+            letter.append(face);
+            letter.dataset.char = char;
+            letter.style.setProperty("--i", index);
+            label.append(letter);
+        }
+        text.replaceWith(word);
+        const original = document.createElement("span");
+        original.append(text);
+        word.append(original, label);
+        if ("ResizeObserver" in window && matchMedia("(hover: hover)").matches) liquidPill(link);
+    }
+
     // Art direction belongs to each position, not just the character: the D
     // in DREAM is a selection, the one in CODE changes to an italic cut.
     // [treatment, ink, tilt in degrees, width, height]
@@ -210,6 +297,59 @@
         reduced.addEventListener("change", reset);
         document.fonts?.addEventListener("loadingdone", reset);
     }
+
+    // Paint a second ink only inside the moving shapes. The actual heading
+    // remains the sole selectable, accessible text and controls layout.
+    function setupTechInk() {
+        const title = document.querySelector(".tech-section h2");
+        const word = title.querySelector("[data-letters]");
+        const clover = document.querySelector(".tech-left svg");
+        const disc = document.querySelector(".tech-right .disc");
+        const [leafMask, circleMask] = document.getElementById("tech-overlap").children;
+        const ink = document.createElement("span");
+        ink.className = "tech-overlap";
+        ink.setAttribute("aria-hidden", "true");
+        title.append(ink);
+
+        // Mirror the existing hover/entrance letters without restarting them.
+        function syncLetters() {
+            ink.className = "tech-overlap " + word.className;
+            ink.replaceChildren(...Array.from(word.childNodes, node => node.cloneNode(true)));
+        }
+        syncLetters();
+        new MutationObserver(changes => {
+            if (changes.some(change => change.target === word)) return syncLetters();
+            for (const { target } of changes) {
+                const copy = ink.children[target.style.getPropertyValue("--i")];
+                if (copy) copy.style.cssText = target.style.cssText;
+            }
+        }).observe(word, { childList: true, attributes: true, subtree: true, attributeFilter: ["class", "style"] });
+
+        let frame, visible;
+        function align() {
+            const origin = title.getBoundingClientRect();
+            const matrix = clover.getScreenCTM();
+            const box = disc.getBoundingClientRect();
+            const scale = parseFloat(getComputedStyle(disc.parentElement).scale) || 1;
+            const radius = disc.offsetWidth * scale / 2;
+            leafMask.setAttribute("transform", `matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${matrix.e - origin.x} ${matrix.f - origin.y})`);
+            circleMask.setAttribute("cx", box.x + box.width / 2 - origin.x);
+            circleMask.setAttribute("cy", box.y + box.height / 2 - origin.y);
+            circleMask.setAttribute("r", radius);
+            if (!reduced.matches) frame = requestAnimationFrame(align);
+        }
+        function refresh() {
+            cancelAnimationFrame(frame);
+            if (visible) align();
+        }
+        new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            refresh();
+        }).observe(title);
+        reduced.addEventListener("change", refresh);
+        if ("ResizeObserver" in window) new ResizeObserver(refresh).observe(title);
+    }
+    if ("IntersectionObserver" in window) setupTechInk();
 
     document.querySelectorAll("[data-letters], .intro-caption strong").forEach(setup);
 })();

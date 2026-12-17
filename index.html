@@ -21,6 +21,9 @@
         <a class="skip-link" href="#intro" data-i18n="access.skip">Skip to content</a>
 
         <header class="site-header" id="top">
+            <div class="header-blur" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+            </div>
             <div class="page-width header-inner">
                 <a class="header-brand" href="#intro" aria-label="Pawvelle · Back to top" data-i18n-aria="aria.brand">
                     <img class="avatar" src="assets/images/avatar.webp" alt="" width="40" height="40">
@@ -52,6 +55,10 @@
                     <!-- Regular hexagon, circumradius 50, with six tangent radius-14 arcs. -->
                     <path id="hexagon" d="M33.0829 6.6987H66.9171A14 14 0 0 1 79.0415 13.6987L95.9585 43A14 14 0 0 1 95.9585 57L79.0415 86.3013A14 14 0 0 1 66.9171 93.3013H33.0829A14 14 0 0 1 20.9585 86.3013L4.0415 57A14 14 0 0 1 4.0415 43L20.9585 13.6987A14 14 0 0 1 33.0829 6.6987Z"/>
                     <path id="clover" d="M50 9A29 29 0 1 1 91 50A29 29 0 1 1 50 91A29 29 0 1 1 9 50A29 29 0 1 1 50 9Z"/>
+                    <clipPath id="tech-overlap">
+                        <use href="#clover"/>
+                        <circle/>
+                    </clipPath>
                 </defs>
             </svg>
             <section class="intro-section" id="intro" tabindex="-1" aria-labelledby="motto">
