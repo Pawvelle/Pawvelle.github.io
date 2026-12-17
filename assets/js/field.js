@@ -10,7 +10,6 @@
     const caption = copy.querySelector(".intro-caption");
     const github = copy.querySelector(".github-button");
     const layer = hero.querySelector(".pointer-field");
-    const toggle = hero.querySelector(".field-toggle");
     const reduced = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
     const cursors = [...layer.children].map((node, i) => {
         node.addEventListener("animationend", event => {
@@ -23,7 +22,7 @@
     });
     const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
     let width, height, compact, home, margin, floor, captionZone;
-    let frame, last, painted, clock = 0, visible = false, paused = false;
+    let frame, last, painted, clock = 0, visible = false;
     let pointer, press;
 
     // Each arrow aims a little off the pointer, in a slowly turning cluster.
@@ -156,13 +155,13 @@
             draw();
             painted = now;
         }
-        if (!paused && !reduced.matches) frame = requestAnimationFrame(tick);
+        if (!reduced.matches) frame = requestAnimationFrame(tick);
     }
 
     function sync() {
         cancelAnimationFrame(frame);
         frame = last = painted = null;
-        toggle.hidden = layer.hidden = reduced.matches;
+        layer.hidden = reduced.matches;
         if (reduced.matches) pointer = press = null;
         if (visible && !document.hidden && width) frame = requestAnimationFrame(tick);
     }
@@ -213,7 +212,7 @@
     }
 
     function aim(event) {
-        if (paused || reduced.matches) return;
+        if (reduced.matches) return;
         const box = canvas.getBoundingClientRect();
         const point = { x: event.clientX - box.left, y: event.clientY - box.top, time: clock };
         // A finger has no hover position. Give taps a wave, not a persistent
@@ -226,14 +225,6 @@
     }
     hero.addEventListener("pointermove", aim, { passive: true });
     hero.addEventListener("pointerdown", aim, { passive: true });
-    toggle.addEventListener("click", () => {
-        paused = !paused;
-        layer.classList.toggle("paused", paused);
-        toggle.classList.toggle("is-paused", paused);
-        toggle.dataset.i18nAria = paused ? "motion.play" : "motion.pause";
-        toggle.setAttribute("aria-label", I18N[currentLang][toggle.dataset.i18nAria]);
-        sync();
-    });
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", sync);
     if ("IntersectionObserver" in window) {

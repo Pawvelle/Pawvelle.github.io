@@ -75,7 +75,7 @@
 @media (prefers-reduced-motion: no-preference) {
     html { scroll-behavior: smooth; }
     /* At the last rule the footer takes over navigation. */
-    .header-contact, .field-toggle, .solid-button, .outline-button, .utility-button, .contact-socials a {
+    .header-contact, .solid-button, .outline-button, .utility-button, .contact-socials a {
         transition: background-color var(--micro), color var(--micro), border-color var(--micro), transform var(--micro) var(--settle);
     }
     .site-header { transition: transform var(--component) var(--glide); }
@@ -197,8 +197,6 @@
     .pointer.behind-caption { opacity: .14; }
     .pointer.tapping::after { animation: point var(--component) var(--glide); }
     .pointer.tapping { animation: press var(--component) var(--settle); }
-    .pointer-field.paused, .pointer-field.paused .pointer, .pointer-field.paused .pointer::after { animation-play-state: paused; }
-    .field-toggle:active { transform: scale(.93); }
     .header-brand .avatar { transition: transform var(--component) var(--recoil), border-radius var(--component) var(--glide); }
     .header-brand:is(:focus-visible, :active) .avatar { transform: scale(1.12) rotate(-8deg); border-radius: 35% 60% 40% 60%; }
     .feature-stage h2 {

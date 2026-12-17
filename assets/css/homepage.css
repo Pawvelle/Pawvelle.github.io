@@ -414,20 +414,6 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
 }
 .pointer::after { border: 2px solid var(--tag); border-radius: 50%; opacity: 0; translate: -36% -36%; }
 
-.field-toggle {
-    position: absolute;
-    right: max(var(--gutter), (100% - 1280px) / 2);
-    bottom: calc(var(--arc) + 8px);
-    width: 44px;
-    height: 44px;
-    padding: 12px;
-    border-radius: 50%;
-    border: 1.5px solid var(--outline);
-    background: var(--canvas);
-}
-.field-toggle svg { stroke-width: 2; }
-.field-toggle:not(.is-paused) path + path, .field-toggle.is-paused path:first-child { display: none; }
-.field-toggle:hover { background: var(--surface); }
 .intro-copy {
     position: relative;
     display: flex;
@@ -1088,7 +1074,6 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
     .about-copy p { max-width: none; font-size: clamp(17px, 4.5vw, 20px); }
     .about-copy .about-hello { margin-top: .68em; font-size: clamp(28px, 7.4vw, 36px); }
     .about-portrait { width: min(62%, 300px); justify-self: center; }
-    .field-toggle { width: 40px; height: 40px; padding: 10px; }
     .about-actions { gap: 12px; margin-top: 32px; }
     .solid-button, .outline-button {
         padding: 11px clamp(16px, 4.7vw, 24px);
