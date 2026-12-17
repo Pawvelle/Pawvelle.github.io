@@ -49,7 +49,8 @@
         <main>
             <svg class="shape-library" aria-hidden="true" width="0" height="0">
                 <defs>
-                    <path id="hexagon" d="M33 0H67Q76 0 81 9L97 40Q103 50 97 60L81 91Q76 100 67 100H33Q24 100 19 91L3 60Q-3 50 3 40L19 9Q24 0 33 0Z"/>
+                    <!-- Regular hexagon, circumradius 50, with six tangent radius-14 arcs. -->
+                    <path id="hexagon" d="M33.0829 6.6987H66.9171A14 14 0 0 1 79.0415 13.6987L95.9585 43A14 14 0 0 1 95.9585 57L79.0415 86.3013A14 14 0 0 1 66.9171 93.3013H33.0829A14 14 0 0 1 20.9585 86.3013L4.0415 57A14 14 0 0 1 4.0415 43L20.9585 13.6987A14 14 0 0 1 33.0829 6.6987Z"/>
                     <path id="clover" d="M50 9A29 29 0 1 1 91 50A29 29 0 1 1 50 91A29 29 0 1 1 9 50A29 29 0 1 1 50 9Z"/>
                 </defs>
             </svg>
@@ -136,8 +137,8 @@
                         </svg>
                     </h2>
                     <div class="project-gallery" role="region" aria-labelledby="projects-title">
-                        <div class="project-rail-track" id="project-cards">
-                            <article class="project-rail-item" data-reveal>
+                        <div class="project-rail-track" id="project-cards" data-reveal>
+                            <article class="project-rail-item">
                                 <a class="project-rail-card" href="https://github.com/Pawvelle/MineCompanion" target="_blank" rel="noopener">
                                     <div class="project-rail-media project-rail-media--minecompanion">
                                         <img class="project-cover" src="assets/images/projects/minecompanion-light.webp" alt="" width="1920" height="960" loading="lazy">
@@ -149,7 +150,7 @@
                                     </div>
                                 </a>
                             </article>
-                            <article class="project-rail-item" data-reveal>
+                            <article class="project-rail-item">
                                 <div class="project-rail-card">
                                     <div class="project-rail-media project-rail-media--utavelle">
                                         <div class="poster-art sleeve" aria-hidden="true">
@@ -163,7 +164,7 @@
                                     </div>
                                 </div>
                             </article>
-                            <article class="project-rail-item" data-reveal>
+                            <article class="project-rail-item">
                                 <div class="project-rail-card">
                                     <div class="project-rail-media project-rail-media--minesymphony">
                                         <div class="poster-art print" aria-hidden="true">
@@ -177,7 +178,7 @@
                                     </div>
                                 </div>
                             </article>
-                            <article class="project-rail-item" data-reveal>
+                            <article class="project-rail-item">
                                 <a class="project-rail-card" href="https://github.com/Pawvelle/opengl-roly-punch-arena" target="_blank" rel="noopener">
                                     <div class="project-rail-media project-rail-media--rolypunch">
                                         <div class="poster-art monitor" aria-hidden="true">
@@ -334,7 +335,7 @@
         <footer class="site-footer">
             <div class="footer-inner">
                 <div class="footer-credit">
-                    <span>© 2026 Pawvelle · <span data-i18n="footer.brand.desc">AI Agent Developer</span></span>
+                    <span data-i18n="footer.status">Always a work in progress</span>
                 </div>
                 <div class="footer-wordmark" data-reveal lang="en"><span data-letters>Pawvelle</span></div>
                 <div class="footer-base">

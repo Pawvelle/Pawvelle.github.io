@@ -1,5 +1,5 @@
-// The three arrows move at display refresh rate. The much quieter paper grid
-// is a separate, lower-frequency paint; neither layer intercepts input.
+// The three arrows move at display refresh rate. The particle field
+// paints at up to 60 fps; neither layer intercepts input.
 (() => {
     const canvas = document.querySelector(".orbit-field");
     const ctx = canvas.getContext("2d");
@@ -22,7 +22,7 @@
         };
     });
     const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
-    let width, height, gap, compact, home, margin, floor, captionZone;
+    let width, height, compact, home, margin, floor, captionZone;
     let frame, last, painted, clock = 0, visible = false, paused = false;
     let pointer, press;
 
@@ -57,40 +57,90 @@
         cursor.node.style.transform = "translate3d(" + cursor.x.toFixed(2) + "px," + cursor.y.toFixed(2) + "px,0)";
     }
 
+    // A low-discrepancy field keeps the spacing even without visible rows.
+    // Each point has a fixed resting place; a moving focus displaces the
+    // whole field, so a fast sweep stretches it instead of spawning a trail.
+    const points = Array.from({ length: 2200 }, (_, i) => ({
+        x: (.5 + i * .754877666) % 1,
+        y: (.5 + i * .569840291) % 1
+    }));
+    const stops = [[94, 145, 227], [149, 103, 246], [235, 119, 150], [255, 139, 79]];
+    const palette = Array.from({ length: 101 }, (_, n) => {
+        const t = n / 100 * (stops.length - 1);
+        const k = Math.min(Math.floor(t), stops.length - 2);
+        const rgb = stops[k].map((v, j) => Math.round(v + (stops[k + 1][j] - v) * (t - k)));
+        return "rgb(" + rgb.join(",") + ")";
+    });
+    let count, radius, focus, copyTop, copyBottom;
+
     function draw() {
         ctx.clearRect(0, 0, width, height);
-        const radius = compact ? 1.08 : 1.4;
+        ctx.lineCap = "round";
+        const time = reduced.matches ? 0 : clock * .78;
         const pulse = press ? clock - press.time : Infinity;
-        const range = gap * gap * 2;
-        ctx.fillStyle = "#17151b";
-        ctx.globalAlpha = .15;
-        ctx.beginPath();
-        for (let y = (height / 2) % gap; y < height; y += gap) {
-            for (let x = (width / 2) % gap; x < width; x += gap) {
-                let dx = 0, dy = 0;
-                if (!reduced.matches) {
-                    for (const cursor of cursors) {
-                        const u = x - cursor.x, v = y - cursor.y;
-                        const influence = 1 - (u * u + v * v) / range;
-                        if (influence <= 0) continue;
-                        const push = influence * influence * .14;
-                        dx += u * push;
-                        dy += v * push;
-                    }
-                    if (pulse < 1) {
-                        const u = x - press.x, v = y - press.y;
-                        const d = Math.hypot(u, v);
-                        const wave = Math.max(0, 1 - Math.abs(d / gap - pulse * 4)) * (1 - pulse);
-                        const push = wave * 14 / (d + 1);
-                        dx += u * push;
-                        dy += v * push;
-                    }
-                }
-                ctx.moveTo(x + dx + radius, y + dy);
-                ctx.arc(x + dx, y + dy, radius, 0, Math.PI * 2);
+        const range = radius * (1 + .07 * Math.sin(time * .94)) + focus.sweep;
+        // Accentuate fast pointer sweeps without brightening the idle field.
+        const scale = (compact ? .85 : 1) * (1 + .28 * focus.sweep / radius);
+        for (let i = 0; i < count; i++) {
+            const point = points[i];
+            const x = point.x * (width + 160) - 80;
+            const y = point.y * (height + 160) - 80;
+            const u = x + 8 * Math.sin(y * .012 + time * .54 + i) - focus.x;
+            const v = y + 8 * Math.cos(x * .011 - time * .48 + i * 3) - focus.y;
+            const d = Math.sqrt(u * u + v * v) || 1;
+            const t = d / range;
+            const angle = Math.atan2(v, u);
+            // Offset the crest around the circumference so it never reads
+            // as a hard circle. The outer particles settle back to pinpoints.
+            const crest = t + .09 * Math.sin(3 * angle + time * .85) + .06 * Math.sin(5 * angle - time * .63);
+            const band = Math.exp(-((crest - .74) ** 2) * 9);
+            const push = .24 * Math.exp(-t * t * 1.6);
+            const twist = .032 * Math.sin(time * .8 + t * 5) * band;
+            let px = focus.x + u * (1 + push) - v * twist;
+            let py = focus.y + v * (1 + push) + u * twist;
+            let wave = 0;
+            if (pulse < 1) {
+                const dx = px - press.x, dy = py - press.y;
+                const distance = Math.hypot(dx, dy);
+                wave = Math.max(0, 1 - Math.abs(distance / radius - pulse * 1.5) * 6) * (1 - pulse);
+                px += dx * wave * 27 / (distance + 1);
+                py += dy * wave * 27 / (distance + 1);
             }
+            if (px < -6 || px > width + 6 || py < -6 || py > height + 6) continue;
+
+            const light = Math.min(1, band * (.8 + .2 * Math.sin(i * 71 + time)) + wave);
+            const hue = .38 + .36 * Math.sin(x / radius * 3 + time * .64)
+                + .23 * Math.cos(y / radius * 3.7 - time * .51 + x / radius);
+            const half = scale * (.08 + 1.42 * light) / d;
+            ctx.strokeStyle = palette[clamp(Math.round(hue * 100), 0, 100)];
+            // Feather the field behind the type, without a visible cutout.
+            const edge = Math.max(Math.abs(px - width / 2) / (width * .42),
+                (copyTop - py) / 90, (py - copyBottom) / 90);
+            const quiet = clamp(1 - edge, 0, 1);
+            ctx.globalAlpha = (.4 + .43 * light) * (1 - .52 * quiet);
+            ctx.lineWidth = scale * (.82 + 1.44 * light);
+            ctx.beginPath();
+            ctx.moveTo(px - u * half, py - v * half);
+            ctx.lineTo(px + u * half, py + v * half);
+            ctx.stroke();
         }
-        ctx.fill();
+    }
+
+    function follow(dt) {
+        const time = reduced.matches ? 0 : clock;
+        // After a pause in input, drift away smoothly instead of leaving
+        // the glow parked over the last control the visitor used.
+        const idleX = width * (.5 + .17 * Math.sin(time * .23));
+        const idleY = height * (.48 + .15 * Math.sin(time * .32 + .5));
+        const influence = pointer ? clamp((5 - (time - pointer.time)) / 3, 0, 1) : 0;
+        const x = pointer ? idleX + (pointer.x - idleX) * influence : idleX;
+        const y = pointer ? idleY + (pointer.y - idleY) * influence : idleY;
+        if (!focus || reduced.matches) focus = { x, y, sweep: 0 };
+        const dx = x - focus.x, dy = y - focus.y;
+        const ease = 1 - Math.exp(-4 * dt);
+        focus.x += dx * ease;
+        focus.y += dy * ease;
+        focus.sweep += (Math.min(radius * .55, Math.hypot(dx, dy) * .72) - focus.sweep) * (1 - Math.exp(-3 * dt));
     }
 
     function tick(now) {
@@ -101,7 +151,8 @@
         if (!reduced.matches) {
             for (const cursor of cursors) move(cursor, dt);
         }
-        if (!painted || now - painted >= 32) {
+        follow(dt);
+        if (!painted || now - painted >= 15) {
             draw();
             painted = now;
         }
@@ -124,7 +175,8 @@
         margin = compact ? 87 : 105;
         const arc = parseFloat(getComputedStyle(hero, "::after").height);
         floor = height - arc - (compact ? 50 : 64);
-        const below = copy.offsetTop + copy.offsetHeight;
+        copyTop = copy.offsetTop;
+        copyBottom = copyTop + copy.offsetHeight;
         // Include the arrow, name tag and the wave's travel in the bounds.
         const captionTop = copy.offsetTop + caption.offsetTop;
         captionZone = {
@@ -141,7 +193,7 @@
         const room = Math.max(12, Math.min(caption.offsetLeft, github.offsetLeft) - margin);
         home = {
             x: beside ? Math.min(width * .145, room * .56) : width * .22,
-            y: beside ? Math.max(floor - 72, (floor + top) / 2) : floor - clamp((floor - below) / 2, 16, 56),
+            y: beside ? Math.max(floor - 72, (floor + top) / 2) : floor - clamp((floor - copyBottom) / 2, 16, 56),
             right: beside ? room : width - margin,
             top
         };
@@ -150,7 +202,9 @@
             if (!pointer) cursor.placed = false;
             move(cursor, 0);
         }
-        gap = clamp(Math.round(width / 16), compact ? 42 : 56, 80);
+        radius = clamp(Math.min(width, height) * .59, 210, 610);
+        count = Math.min(points.length, Math.round((width + 160) * (height + 160) / (compact ? 920 : 1500)));
+        focus = null;
         const dpr = Math.min(devicePixelRatio, 2, Math.sqrt(3800000 / (width * height)));
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);

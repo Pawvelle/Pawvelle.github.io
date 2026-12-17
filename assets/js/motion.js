@@ -56,7 +56,6 @@
         // never travel down into the next heading, even on short screens.
         set(intro, "--shrink", (1 - .32 * retreat).toFixed(4));
         set(intro, "--dissolve", (1 - clamp(retreat / .81) ** 2).toFixed(3));
-        set(intro, "--highlight", (1 - clamp(retreat * 2)).toFixed(3));
 
         // Read the stable frame, not its rotating child.
         const tilt = .5 - clamp((h - photo.top) / (h + photo.height));
@@ -163,7 +162,8 @@
         window.addEventListener("blur", rest);
     }
 
-    const reveals = document.querySelectorAll("[data-reveal], .project-rail-body, .contact-socials, .month-dial");
+    // Observe the stationary track, not cards that wrap across the viewport.
+    const reveals = document.querySelectorAll("[data-reveal], .contact-socials, .month-dial");
     function configure() {
         entrance?.disconnect();
         departure?.disconnect();

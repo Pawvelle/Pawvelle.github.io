@@ -57,7 +57,7 @@
         width = row.clientWidth;
         height = row.clientHeight;
         const large = width >= 1100;
-        const size = width * (large ? .215 : width < 650 ? .283 : .182);
+        const size = width * (large ? .231 : width < 650 ? .283 : .182);
         engine = Engine.create({ enableSleeping: true, positionIterations: 8 });
         engine.gravity.scale = Math.max(.0013, size * .0000078);
 
@@ -71,7 +71,7 @@
         if (extra) row.append(extra);
         pieces = [...row.children].map((svg, i) => {
             const [lane, delay, tilt] = launch[i];
-            const span = size * [1, 1, 1.07, 1.07, 1.02, 1.08, 1.08][i];
+            const span = size * [1, 1, 1.16, 1.16, 1.06, 1.1, 1.1][i];
             const body = makeBody(i, width * lane, -row.offsetTop - (delay + .6) * size, span);
             Body.setAngle(body, tilt);
             Body.setVelocity(body, { x: tilt * size * .026, y: 1 });

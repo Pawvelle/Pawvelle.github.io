@@ -59,7 +59,7 @@ const I18N = {
         "selected.4.desc": "A 3D interactive scene built with C++ and OpenGL, featuring impact feedback, physical motion, and camera control.",
         "contact.title": "Let’s connect",
         "contact.copy": "Have a question about a project or an idea to share?",
-        "footer.brand.desc": "AI Agent Developer",
+        "footer.status": "Always a work in progress",
         "language.switch": "Switch language"
     },
     zh: {
@@ -122,7 +122,7 @@ const I18N = {
         "selected.4.desc": "一个使用 C++ 与 OpenGL 构建的三维交互场景，包含受击反馈、物理摆动与视角控制。",
         "contact.title": "保持联系",
         "contact.copy": "想聊聊我的项目，或是一起做点什么？",
-        "footer.brand.desc": "AI 智能体开发者",
+        "footer.status": "持续更新中",
         "language.switch": "切换语言"
     }
 };

@@ -940,6 +940,8 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
     stroke: none;
     fill: var(--pigment);
 }
+/* The flat sides are inset by (1 - cos(30deg)) / 2 in the square viewBox. */
+.shape-row:disabled svg:has(use[href="#hexagon"]) { translate: 0 6.6987%; }
 .shape-row:enabled svg {
     position: absolute;
     top: 0;
