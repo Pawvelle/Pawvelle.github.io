@@ -57,7 +57,7 @@
         width = row.clientWidth;
         height = row.clientHeight;
         const large = width >= 1100;
-        const size = width * (large ? .231 : width < 650 ? .283 : .182);
+        const size = width * (large ? .207 : width < 650 ? .283 : .182);
         engine = Engine.create({ enableSleeping: true, positionIterations: 8 });
         engine.gravity.scale = Math.max(.0013, size * .0000078);
 

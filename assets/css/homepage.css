@@ -933,6 +933,10 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
     touch-action: pan-y pinch-zoom;
     pointer-events: none;
 }
+/* At 1100px of usable width the extra ball creates a second tier. */
+@media (min-width: 1146px) {
+    .shape-row { height: 36vw; }
+}
 .shape-row:disabled { opacity: 1; }
 .shape-row:focus-visible { outline-offset: -2px; }
 .shape-row svg {
