@@ -8,6 +8,7 @@
     const feature = document.querySelector(".feature-stage");
     const posters = [...document.querySelectorAll(".project-rail-media")];
     const scenery = [...document.querySelectorAll(".scenery")];
+    const nativeTravel = CSS.supports("(view-timeline-name: --scenery) and (animation-timeline: --scenery)");
     const tools = document.querySelector(".tech-section");
     const rail = document.querySelector(".timeline-list");
     const nodes = [...rail.querySelectorAll(".timeline-item")];
@@ -29,7 +30,7 @@
     }
 
     const clamp = t => Math.max(0, Math.min(1, t));
-    let frame, entrance, departure, active;
+    let frame, entrance, readingArea, departure, active;
 
     function set(element, key, value) {
         if (element.style.getPropertyValue(key) !== value) element.style.setProperty(key, value);
@@ -44,7 +45,7 @@
         const photo = portrait.getBoundingClientRect();
         const nextSheet = feature.getBoundingClientRect().top;
         const media = posters.map(node => node.getBoundingClientRect());
-        const forms = scenery.map(node => node.getBoundingClientRect());
+        const forms = nativeTravel ? null : scenery.map(node => node.getBoundingClientRect());
         const stack = tools.getBoundingClientRect();
         const line = rail.getBoundingClientRect();
         const eye = h * .55;
@@ -62,7 +63,7 @@
         set(portrait, "--turn", (tilt * 16).toFixed(2) + "deg");
 
         // Scroll progress is read from stationary wrappers, not the moving ink.
-        forms.forEach(({ top, height }, i) => {
+        forms?.forEach(({ top, height }, i) => {
             const travel = 2 * clamp((h - top) / (h + height)) - 1;
             set(scenery[i], "--travel", travel.toFixed(3));
         });
@@ -178,6 +179,7 @@
     const reveals = document.querySelectorAll("[data-reveal], .contact-socials, .month-dial");
     function configure() {
         entrance?.disconnect();
+        readingArea?.disconnect();
         departure?.disconnect();
         dial.hidden = reduced.matches;
         if (reduced.matches) {
@@ -186,7 +188,7 @@
             const shell = document.querySelector(".site-shell");
             shell.getAnimations?.({ subtree: true }).forEach(animation => animation.cancel());
             shell.querySelectorAll(".language-change").forEach(node => node.classList.remove("language-change"));
-            reveals.forEach(node => node.classList.remove("arrived", "current", "ahead"));
+            reveals.forEach(node => node.classList.remove("arrived", "readable", "current", "ahead"));
             active = undefined;
             return;
         }
@@ -200,15 +202,25 @@
                     target.querySelector("[data-letters]")?.dispatchEvent(new Event("typeset"));
                 }
             });
+            // A fast scroll can carry content past the edges before its fade starts.
+            // Keep it legible until the normal offscreen reset, even on reversal.
+            readingArea = new IntersectionObserver(entries => {
+                for (const { target, isIntersecting } of entries) {
+                    if (isIntersecting) target.classList.add("readable");
+                }
+            }, { rootMargin: "-18% 0px" });
             departure = new IntersectionObserver(entries => {
                 for (const entry of entries) {
                     if (entry.isIntersecting || !entry.target.classList.contains("arrived")) continue;
-                    entry.target.classList.remove("arrived");
+                    entry.target.classList.remove("arrived", "readable");
                     entry.target.querySelector("[data-letters]")?.dispatchEvent(new Event("untypeset"));
                 }
             }, { rootMargin: "120px 0px" });
             reveals.forEach(node => {
                 entrance.observe(node);
+                if (node.matches(".about-copy p, .about-actions, .about-portrait, .project-rail-track, .timeline-item, .technology-grid li, .contact-section p, .contact-actions, .contact-socials")) {
+                    readingArea.observe(node);
+                }
                 departure.observe(node);
             });
         }

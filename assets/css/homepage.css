@@ -307,7 +307,7 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
     z-index: -1;
     pointer-events: none;
 }
-.scenery > * {
+.scenery-motion, .scenery-motion > * {
     display: block;
     width: 100%;
     height: 100%;
@@ -353,19 +353,16 @@ main { isolation: isolate; overflow: clip; background: var(--paper); }
     text-align: center;
 }
 .intro-section {
-    isolation: isolate;
-    overflow: clip;
     --arc: clamp(36px, 6.5svh, 94px);
-    /* Keep the next section's parallax shapes behind the entire hero. */
-    background: var(--paper);
     min-height: calc(100svh - var(--header-height));
     padding: clamp(38px, 7.1svh, 96px) 0 calc(12px + var(--arc));
-    overflow: hidden;
+    overflow: clip;
 }
-/* A clear margin for the pointers as the next forms enter. */
+/* Mask only the particle field. The shared scenery can cross the intro edge. */
 .intro-section::after {
     content: "";
     position: absolute;
+    z-index: -2;
     inset: auto -10% -1px;
     height: var(--arc);
     border-radius: 50% 50% 0 0 / 100% 100% 0 0;

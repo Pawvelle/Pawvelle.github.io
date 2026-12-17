@@ -122,6 +122,10 @@
         animation: rise var(--section) var(--glide) calc(6 * var(--beat)) backwards;
     }
     .about-jump:not(:focus-visible) { animation-delay: calc(8 * var(--beat)); }
+    .arrived.readable {
+        --entry-opacity: 1;
+        --entry-clip: 0%;
+    }
     .about-copy p.arrived { animation: rise var(--section) var(--glide) var(--beat) backwards; }
     .about-copy .about-hello.arrived { animation-name: cut; }
     .about-actions.arrived a { animation: rise var(--section) var(--glide) backwards; }
@@ -313,7 +317,7 @@
     }
 }
 @media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
-    .project-rail-track.arrived .project-rail-card { animation-delay: 0s; }
+    .project-rail-track.arrived .project-rail-card { --print-opacity: .1; animation-delay: 0s; }
     .technology-grid li.arrived { animation-delay: calc(var(--i) * var(--step)); }
 }
 
@@ -326,22 +330,23 @@
     to { clip-path: inset(-20% -12%); transform: none; }
 }
 @keyframes set-photo {
-    from { opacity: 0; translate: 0 16%; rotate: -5deg; }
+    from { opacity: var(--entry-opacity, 0); translate: 0 16%; rotate: -5deg; }
     75% { opacity: 1; rotate: 7deg; }
 }
 @keyframes wind { from { opacity: .2; transform: rotate(-55deg) scale(.84); } }
 @keyframes print-in {
-    from { opacity: .1; transform: translateY(22%) rotate(var(--angle)) scale(.87); }
+    /* Staggered desktop cards must stay opaque while waiting over the scenery. */
+    from { opacity: var(--entry-opacity, var(--print-opacity, 1)); transform: translateY(22%) rotate(var(--angle)) scale(.87); }
     64% { opacity: 1; }
 }
-@keyframes rise { from { opacity: 0; transform: translateY(var(--lift)); } }
+@keyframes rise { from { opacity: var(--entry-opacity, 0); transform: translateY(var(--lift)); } }
 @keyframes cut {
-    from { clip-path: inset(0 0 100%); transform: translateY(var(--lift)); }
+    from { clip-path: inset(0 0 var(--entry-clip, 100%)); transform: translateY(var(--lift)); }
     to { clip-path: inset(0 0 -5%); transform: none; }
 }
-@keyframes draw-in { from { transform: translateX(-22px); opacity: .18; } }
+@keyframes draw-in { from { transform: translateX(-22px); opacity: var(--entry-opacity, .18); } }
 @keyframes tool-in {
-    from { opacity: 0; transform: translateY(-24%) rotate(calc(var(--tilt) * -2)) scale(.72); }
+    from { opacity: var(--entry-opacity, 0); transform: translateY(-24%) rotate(calc(var(--tilt) * -2)) scale(.72); }
     65% { opacity: 1; transform: translateY(9%) rotate(calc(var(--tilt) * 1.4)) scale(1.03); }
     to { transform: rotate(var(--tilt)); }
 }
@@ -491,8 +496,11 @@
         --phase: -7.4s, -1.1s, -5.8s;
         --enter: .54s;
     }
-    .scenery > * {
+    /* The anchor stays fixed while its contents scale, scroll and float. */
+    .scenery-motion {
         transform: translateY(calc(var(--travel) * 13%)) rotate(calc(var(--turn) + var(--travel) * 24deg));
+    }
+    .scenery-motion > * {
         animation-name: float-x, float-y, float-turn;
         animation-duration: var(--period), calc(var(--period) * 1.83), calc(var(--period) * 1.45);
         animation-delay: var(--phase);
@@ -500,9 +508,25 @@
         animation-iteration-count: infinite;
         animation-composition: add;
     }
-    .scenery.offstage > * { animation-play-state: paused; }
-    .scenery.entered {
+    .scenery.offstage .scenery-motion > * { animation-play-state: paused; }
+    .scenery.entered .scenery-motion {
         animation: scenery-enter 1.6s cubic-bezier(.16, 1, .3, 1) var(--enter, 0s) backwards;
+    }
+    @supports (view-timeline-name: --scenery) and (animation-timeline: --scenery) {
+        .scenery { view-timeline-name: --scenery; }
+        .scenery-motion {
+            animation: scenery-scroll linear both;
+            animation-timeline: --scenery;
+        }
+        .scenery.entered .scenery-motion {
+            animation: scenery-scroll linear both,
+                scenery-enter 1.6s cubic-bezier(.16, 1, .3, 1) var(--enter, 0s) backwards;
+            animation-timeline: --scenery, auto;
+        }
+        @keyframes scenery-scroll {
+            from { transform: translateY(-13%) rotate(calc(var(--turn) - 24deg)); }
+            to { transform: translateY(13%) rotate(calc(var(--turn) + 24deg)); }
+        }
     }
     @keyframes scenery-enter {
         0% { scale: .35; opacity: 0; }

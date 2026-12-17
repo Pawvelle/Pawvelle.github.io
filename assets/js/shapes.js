@@ -10,6 +10,23 @@
 
     const smooth = t => t * t * (3 - 2 * t);
 
+    // Both hexagons use the same outline at every viewport size. Sample it
+    // once, in small idle batches, so scrolling into Contact needn't do it.
+    const hexagon = document.getElementById("hexagon");
+    const outline = [];
+    let pathLength;
+    function sampleOutline(deadline) {
+        pathLength ??= hexagon.getTotalLength();
+        while (outline.length < 48) {
+            if (deadline && deadline.timeRemaining() < 1) {
+                requestIdleCallback(sampleOutline);
+                return;
+            }
+            outline.push(hexagon.getPointAtLength(pathLength * outline.length / 48));
+        }
+    }
+    if (!quiet.matches && "requestIdleCallback" in window) requestIdleCallback(sampleOutline);
+
     function makeBody(index, x, y, size) {
         const { Bodies, Body } = Matter;
         const options = { friction: .618, frictionStatic: .986, frictionAir: .011, restitution: .34, density: .01 };
@@ -17,13 +34,8 @@
             return Bodies.rectangle(x, y, size, size, { ...options, chamfer: { radius: size * .19, quality: 8 } });
         }
         if (index < 4) {
-            // Sample the same rounded corners used in the gallery backdrop.
-            const path = document.getElementById("hexagon");
-            const length = path.getTotalLength();
-            const vertices = Array.from({ length: 48 }, (_, n) => {
-                const point = path.getPointAtLength(length * n / 48);
-                return { x: point.x * size / 100, y: point.y * size / 100 };
-            });
+            sampleOutline();
+            const vertices = outline.map(({ x, y }) => ({ x: x * size / 100, y: y * size / 100 }));
             return Body.create({ ...options, position: { x, y }, vertices: Matter.Vertices.hull(vertices) });
         }
         if (index === 4) {
