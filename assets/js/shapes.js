@@ -49,7 +49,8 @@
             const svg = original.cloneNode(true);
             const [lane, delay, tilt] = launch[i];
             const span = size * [1, 1, 1.16, 1.16, 1.06, 1.1, 1.1][i];
-            const body = makeBody(i, width * lane, -row.offsetTop - (delay + .6) * size, span);
+            // Start near the shape row while keeping the original spacing between pieces.
+            const body = makeBody(i, width * lane, (.35 - delay) * size, span);
             Body.setAngle(body, tilt);
             Body.setVelocity(body, { x: tilt * size * .026, y: 1 });
             Body.setAngularVelocity(body, -tilt * .042);
